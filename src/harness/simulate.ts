@@ -1,4 +1,5 @@
-import { chooseRandomAction } from "../game/randomPlayer";
+import { chooseActionFor } from "../bots";
+import { randomBot } from "../bots/random";
 import { applyAction } from "../game/reducer";
 import { seedRng } from "../game/rng";
 import { playerToAct, setupGame, type PlayerId } from "../game/state";
@@ -48,7 +49,7 @@ export function simulateBatch(
       const actor = playerToAct(state);
       if (!actor) break;
 
-      const [action, next] = chooseRandomAction(state, actor, rng);
+      const [action, next] = chooseActionFor(randomBot, state, actor, rng);
       rng = next;
 
       const before = state;

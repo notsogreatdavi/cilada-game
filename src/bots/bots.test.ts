@@ -110,14 +110,39 @@ describe("honestidade forcada", () => {
 });
 
 describe("blefe do ardiloso", () => {
-  it("blefa quando nao tem espada nenhuma", () => {
+  it("prefere roubar ou trocar a blefar sem necessidade", () => {
+    // Sem espada, mas com paus e ouros: mentir exporia a ficha de graca.
+    // Foi o torneio que mostrou isso — a primeira versao blefava aqui e
+    // perdia para o cauteloso.
     const state = table({ hand: [CLUB, CLUB, DIAMOND, HEART, HEART, DIAMOND] });
+    const [action] = chooseActionFor(botFor("ardiloso"), state, "p0", seedRng(1));
+
+    expect(["steal", "trade"]).toContain(action.type);
+  });
+
+  it("blefa para dar o golpe final em quem esta na ultima ficha", () => {
+    const base = table({ hand: [CLUB, CLUB, DIAMOND, HEART, HEART, DIAMOND] });
+    const state: GameState = {
+      ...base,
+      players: base.players.map((player) =>
+        player.id === "p1" ? { ...player, chips: 1 } : player,
+      ),
+    };
+
     const [action] = chooseActionFor(botFor("ardiloso"), state, "p0", seedRng(1));
 
     expect(action.type).toBe("attack");
     if (action.type === "attack") {
+      expect(action.target).toBe("p1");
       expect(hasCard(state.players[0]!.hand, action.declared)).toBe(false);
     }
+  });
+
+  it("blefa quando o motor nao deixa outra saida", () => {
+    const state = table({ hand: [HEART, HEART, HEART, HEART, HEART, HEART] });
+    const [action] = chooseActionFor(botFor("ardiloso"), state, "p0", seedRng(1));
+
+    expect(action.type).toBe("attack");
   });
 
   it("nao declara carta que ja esta no descarte publico", () => {
@@ -185,7 +210,7 @@ describe("risco do ardiloso", () => {
     }
   });
 
-  it("na ultima ficha gasta copas para se defender", () => {
+  it("gasta copas sempre que tem, em vez de aceitar o golpe", () => {
     const state = table({
       hand: [HEART, CLUB, DIAMOND, CLUB, DIAMOND],
       phase: attackedWith(SPADE_10),

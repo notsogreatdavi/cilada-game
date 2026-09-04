@@ -2,7 +2,8 @@ import type { Action } from "../game/actions";
 import { RANKS, type Card } from "../game/cards";
 import type { GameEvent } from "../game/events";
 import { legalActions } from "../game/legal";
-import { chooseRandomAction } from "../game/randomPlayer";
+import { chooseActionFor } from "../bots";
+import { randomBot } from "../bots/random";
 import { seedRng, type Rng } from "../game/rng";
 import { applyAction } from "../game/reducer";
 import {
@@ -389,7 +390,7 @@ function advance(): void {
     const actor = playerToAct(session.state);
     if (!actor || !session.automatic.has(actor)) break;
 
-    const [action, rng] = chooseRandomAction(session.state, actor, session.rng);
+    const [action, rng] = chooseActionFor(randomBot, session.state, actor, session.rng);
     session.rng = rng;
 
     const before = session.state;

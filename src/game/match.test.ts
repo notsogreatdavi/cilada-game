@@ -3,7 +3,8 @@ import type { Action } from "./actions";
 import { cardId } from "./cards";
 import type { GameEvent } from "./events";
 import { legalActions } from "./legal";
-import { chooseRandomAction } from "./randomPlayer";
+import { chooseActionFor } from "../bots";
+import { randomBot } from "../bots/random";
 import { nextInt, seedRng } from "./rng";
 import { applyAction } from "./reducer";
 import {
@@ -30,7 +31,7 @@ function playRandomMatch(seed: number, maxTurns = 2000): Match {
     const actor = playerToAct(state);
     if (!actor) break;
 
-    const [action, next] = chooseRandomAction(state, actor, rng);
+    const [action, next] = chooseActionFor(randomBot, state, actor, rng);
     rng = next;
 
     const result = applyAction(state, action);
