@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { cardMeshData } from "./cardMesh";
+import { pickRoleOf, type PickRole } from "./table";
 
 /** Traduz a posicao do mouse na tela para a carta sob o cursor. */
 export class CardPicker {
@@ -22,10 +22,11 @@ export class CardPicker {
     return hits[0]?.object ?? null;
   }
 
-  pickCardId(clientX: number, clientY: number): string | null {
+  /** O papel do que esta sob o cursor: carta da mao, monte ou assento. */
+  pickRole(clientX: number, clientY: number): PickRole | null {
     const object = this.pick(clientX, clientY);
     if (!object) return null;
 
-    return cardMeshData(object)?.cardId ?? null;
+    return pickRoleOf(object);
   }
 }
