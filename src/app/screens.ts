@@ -2,6 +2,21 @@ import { BOT_LEVELS, type BotLevel } from "../bots";
 import { RANKS, type Card } from "../game/cards";
 import { MAX_PLAYERS, MIN_PLAYERS } from "../game/state";
 import { button, element } from "./dom";
+import { pixelTextElement } from "./pixelText";
+import { PALETTE } from "../render/palette";
+
+const title = (text: string) =>
+  pixelTextElement(text, { size: 12, color: PALETTE.gold, bold: true, scale: 2 });
+const body = (text: string) =>
+  pixelTextElement(text, { size: 9, color: "#9a9aa8" });
+const label = (text: string) =>
+  pixelTextElement(text, { size: 9, color: PALETTE.cardFace });
+
+function pixelButton(text: string, onClick: () => void, className = "") {
+  const node = button("", onClick, className);
+  node.append(pixelTextElement(text, { size: 9, color: PALETTE.cardFace }));
+  return node;
+}
 
 /** Telas cheias: setup, passe o dispositivo, declaracao de ataque e fim. */
 
@@ -27,10 +42,7 @@ export class Overlay {
 
   setup(onStart: (choice: SetupChoice) => void): void {
     const screen = element("div", "screen");
-    screen.append(
-      element("h1", "", "Card Game"),
-      element("p", "", "jogo de blefe com baralho comum"),
-    );
+    screen.append(title("Card Game"), body("jogo de blefe com baralho comum"));
 
     const players = numberField("jogadores", MIN_PLAYERS, MAX_PLAYERS, 3);
     const automatic = numberField("automaticos", 0, MAX_PLAYERS - 1, 2);
@@ -39,7 +51,7 @@ export class Overlay {
 
     screen.append(players.label, automatic.label, level.label, seed.label);
     screen.append(
-      button("comecar", () => {
+      pixelButton("comecar", () => {
         const count = players.value();
         onStart({
           players: count,
@@ -58,9 +70,9 @@ export class Overlay {
   handoff(name: string, onReady: () => void): void {
     const screen = element("div", "screen");
     screen.append(
-      element("h1", "", `passe o dispositivo para ${name}`),
-      element("p", "", "a mesa so aparece depois da confirmacao"),
-      button(`sou ${name}, pode mostrar`, onReady, "primary"),
+      title(`passe o dispositivo para ${name}`),
+      body("a mesa so aparece depois da confirmacao"),
+      pixelButton(`sou ${name}, pode mostrar`, onReady, "primary"),
     );
 
     this.show(screen);
@@ -77,10 +89,7 @@ export class Overlay {
     onCancel: () => void,
   ): void {
     const screen = element("div", "screen");
-    screen.append(
-      element("h1", "", `atacar ${targetName}`),
-      element("p", "", "qual espada voce declara?"),
-    );
+    screen.append(title(`atacar ${targetName}`), body("qual espada voce declara?"));
 
     const row = element("div", "");
     row.id = "spades";
@@ -89,7 +98,14 @@ export class Overlay {
       const declared: Card = { suit: "spades", rank };
       const held = hand.some((card) => card.suit === "spades" && card.rank === rank);
 
-      const node = element("div", `spade ${held ? "" : "missing"}`, `${rank}♠`);
+      const node = element("div", `spade ${held ? "" : "missing"}`);
+      node.append(
+        pixelTextElement(`${rank}♠`, {
+          size: 10,
+          color: held ? PALETTE.ink : "#5a5a63",
+          bold: held,
+        }),
+      );
       node.title = held ? "voce tem essa carta" : "voce nao tem: seria blefe";
       node.addEventListener("click", () => onDeclare(declared));
       row.append(node);
@@ -97,8 +113,8 @@ export class Overlay {
 
     screen.append(row);
     screen.append(
-      element("p", "hint", "as apagadas voce nao tem — declarar uma e blefar"),
-      button("voltar", onCancel),
+      body("as apagadas voce nao tem — declarar uma e blefar"),
+      pixelButton("voltar", onCancel),
     );
 
     this.show(screen);
@@ -107,9 +123,9 @@ export class Overlay {
   gameOver(winnerName: string, onRestart: () => void): void {
     const screen = element("div", "screen");
     screen.append(
-      element("h1", "", `${winnerName} venceu`),
-      element("p", "", "ultimo de pe leva a mesa"),
-      button("nova partida", onRestart, "primary"),
+      title(`${winnerName} venceu`),
+      body("ultimo de pe leva a mesa"),
+      pixelButton("nova partida", onRestart, "primary"),
     );
 
     this.show(screen);
@@ -117,7 +133,8 @@ export class Overlay {
 }
 
 function levelField(): { label: HTMLElement; value: () => BotLevel } {
-  const wrapper = element("label", "", "nivel dos bots");
+  const wrapper = element("label");
+  wrapper.append(label("nivel dos bots"));
   const select = element("select");
 
   for (const level of BOT_LEVELS) {
@@ -132,12 +149,13 @@ function levelField(): { label: HTMLElement; value: () => BotLevel } {
 }
 
 function numberField(
-  label: string,
+  text: string,
   min: number,
   max: number,
   initial: number,
 ): { label: HTMLElement; value: () => number } {
-  const wrapper = element("label", "", label);
+  const wrapper = element("label");
+  wrapper.append(label(text));
   const input = element("input");
   input.type = "number";
   input.min = String(min);

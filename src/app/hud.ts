@@ -1,7 +1,10 @@
 import { cardLabel } from "../game/cards";
+import { PALETTE } from "../render/palette";
 import type { PlayerId } from "../game/state";
 import type { PlayerView, RedactedEvent } from "../game/view";
-import { button, chips, element } from "./dom";
+import { button, element } from "./dom";
+import { pixelTextElement } from "./pixelText";
+import { chipElement } from "./sprites";
 
 /**
  * Interface 2D sobre a cena.
@@ -72,9 +75,28 @@ export class Hud {
   render(model: HudModel): void {
     this.renderOpponents(model);
     this.renderYou(model.view, model.muted);
-    this.prompt.innerHTML = model.prompt;
+    this.renderPrompt(model.prompt);
     this.renderActions(model.buttons);
     this.renderLog(model.log, model.nameOf);
+  }
+
+  /**
+   * O prompt vem com trechos marcados em <span class="highlight">. Texto
+   * pixelizado e imagem, entao a marcacao vira dois pedacos com cores
+   * diferentes em vez de HTML aninhado.
+   */
+  private renderPrompt(markup: string): void {
+    this.prompt.replaceChildren();
+
+    for (const part of splitHighlights(markup)) {
+      this.prompt.append(
+        pixelTextElement(part.text, {
+          size: 10,
+          color: part.highlight ? PALETTE.gold : PALETTE.cardFace,
+          bold: part.highlight,
+        }),
+      );
+    }
   }
 
   private renderOpponents(model: HudModel): void {
@@ -86,9 +108,9 @@ export class Hud {
       if (opponent.eliminated) card.classList.add("out");
 
       card.append(
-        element("div", "name", opponent.name),
-        element("div", "chips", chips(opponent.chips)),
-        element("div", "meta", `${opponent.handSize} cartas`),
+        pixelTextElement(opponent.name, { size: 9, color: PALETTE.cardFace, bold: true }),
+        chipRow(opponent.chips),
+        pixelTextElement(`${opponent.handSize} cartas`, { size: 8, color: "#9a9aa8" }),
       );
 
       if (targets.has(opponent.id)) {
@@ -108,9 +130,12 @@ export class Hud {
     );
 
     this.you.replaceChildren(
-      element("div", "name", view.you.name),
-      element("div", "chips", chips(view.you.chips)),
-      element("div", "meta", `monte ${view.deckSize} · descarte ${view.discard.length}`),
+      pixelTextElement(view.you.name, { size: 10, color: PALETTE.gold, bold: true }),
+      chipRow(view.you.chips),
+      pixelTextElement(
+        `monte ${view.deckSize} · descarte ${view.discard.length}`,
+        { size: 8, color: "#9a9aa8" },
+      ),
       menu,
     );
   }
@@ -119,7 +144,10 @@ export class Hud {
     this.actions.replaceChildren();
 
     for (const spec of buttons) {
-      const node = button(spec.label, () => this.callbacks.onAction(spec.action), spec.style ?? "");
+      const node = button("", () => this.callbacks.onAction(spec.action), spec.style ?? "");
+      node.append(
+        pixelTextElement(spec.label, { size: 9, color: PALETTE.cardFace }),
+      );
       node.disabled = !spec.enabled;
       if (spec.title) node.title = spec.title;
       this.actions.append(node);
@@ -132,14 +160,71 @@ export class Hud {
   ): void {
     this.log.replaceChildren();
 
-    for (const event of events.slice(-30).reverse()) {
-      const line = element("div", "", describe(event, nameOf));
-      if (event.type === "turnPassed") line.className = "turn";
-      if (event.type === "revealed" || event.type === "challenged") line.className = "bluff";
-      if (event.type === "gameOver") line.className = "over";
+    // Apenas o que cabe no painel: cada linha e um canvas, e gerar o que
+    // ninguem ve so custaria tempo.
+    for (const event of events.slice(-LOG_LINES).reverse()) {
+      const line = element("div", logClass(event));
+      line.append(
+        pixelTextElement(describe(event, nameOf), {
+          size: 8,
+          color: logColor(event),
+        }),
+      );
       this.log.append(line);
     }
   }
+}
+
+const LOG_LINES = 14;
+
+function chipRow(count: number, total = 3): HTMLElement {
+  const row = element("div", "chips");
+  for (let i = 0; i < total; i++) row.append(chipElement(i < count));
+  return row;
+}
+
+function logClass(event: RedactedEvent): string {
+  if (event.type === "turnPassed") return "turn";
+  return "";
+}
+
+function logColor(event: RedactedEvent): string {
+  switch (event.type) {
+    case "revealed":
+    case "challenged":
+      return PALETTE.gold;
+    case "gameOver":
+      return PALETTE.gold;
+    case "chipLost":
+    case "eliminated":
+      return PALETTE.red;
+    default:
+      return PALETTE.cardFace;
+  }
+}
+
+export interface PromptPart {
+  text: string;
+  highlight: boolean;
+}
+
+/** Quebra o markup do prompt em pedacos de cor, sem interpretar HTML. */
+export function splitHighlights(markup: string): PromptPart[] {
+  const parts: PromptPart[] = [];
+  const pattern = /<span class='highlight'>(.*?)<\/span>/g;
+  let last = 0;
+
+  for (const match of markup.matchAll(pattern)) {
+    const before = markup.slice(last, match.index);
+    if (before) parts.push({ text: before, highlight: false });
+    parts.push({ text: match[1] ?? "", highlight: true });
+    last = (match.index ?? 0) + match[0].length;
+  }
+
+  const tail = markup.slice(last);
+  if (tail) parts.push({ text: tail, highlight: false });
+
+  return parts.length > 0 ? parts : [{ text: markup, highlight: false }];
 }
 
 function describe(event: RedactedEvent, nameOf: (id: PlayerId) => string): string {

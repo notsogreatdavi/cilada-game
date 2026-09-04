@@ -4,6 +4,7 @@ import type { PlayerId } from "./game/state";
 import { viewFor } from "./game/view";
 import type { BotLevel } from "./bots";
 import { Audio } from "./app/audio";
+import { feltTextureUrl } from "./app/sprites";
 import { Banner } from "./app/banner";
 import { Director } from "./app/director";
 import { Hud, type HudAction } from "./app/hud";
@@ -22,6 +23,12 @@ import { TweenGroup, easeOutQuad } from "./render/tween";
 const canvas = requireElement<HTMLCanvasElement>("#table");
 const hudRoot = requireElement<HTMLElement>("#hud");
 const overlayRoot = requireElement<HTMLElement>("#overlay");
+
+// A textura de feltro entra como variavel CSS: gerada uma vez, usada por
+// todos os paineis sem repetir o data URI no folha de estilo.
+document.documentElement.style.setProperty(
+  "--felt-texture", `url(${feltTextureUrl()})`,
+);
 
 const scene = createTableScene(canvas);
 const overlay = new Overlay(overlayRoot);
