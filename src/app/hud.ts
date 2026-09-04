@@ -99,10 +99,14 @@ export class Hud {
   }
 
   private renderYou(view: PlayerView): void {
+    const menu = element("div", "menu");
+    menu.append(button("nova partida", () => this.callbacks.onAction({ kind: "restart" })));
+
     this.you.replaceChildren(
       element("div", "name", view.you.name),
       element("div", "chips", chips(view.you.chips)),
       element("div", "meta", `monte ${view.deckSize} · descarte ${view.discard.length}`),
+      menu,
     );
   }
 
