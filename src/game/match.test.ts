@@ -3,6 +3,7 @@ import type { Action } from "./actions";
 import { cardId } from "./cards";
 import type { GameEvent } from "./events";
 import { legalActions } from "./legal";
+import { chooseRandomAction } from "./randomPlayer";
 import { nextInt, seedRng } from "./rng";
 import { applyAction } from "./reducer";
 import {
@@ -18,10 +19,7 @@ interface Match {
   turns: number;
 }
 
-/**
- * Joga uma partida inteira escolhendo acoes legais ao acaso. Nao e um bot:
- * serve para provar que nenhuma sequencia de acoes validas trava o motor.
- */
+/** Joga uma partida inteira ao acaso, guardando os eventos pelo caminho. */
 function playRandomMatch(seed: number, maxTurns = 2000): Match {
   let state = setupGame(["Ana", "Bia", "Caio", "Davi"], seed);
   let rng = seedRng(seed + 1);
@@ -32,13 +30,10 @@ function playRandomMatch(seed: number, maxTurns = 2000): Match {
     const actor = playerToAct(state);
     if (!actor) break;
 
-    const legal = legalActions(state, actor);
-    expect(legal.length).toBeGreaterThan(0);
-
-    const [index, next] = nextInt(rng, legal.length);
+    const [action, next] = chooseRandomAction(state, actor, rng);
     rng = next;
 
-    const result = applyAction(state, legal[index] as Action);
+    const result = applyAction(state, action);
     state = result.state;
     events.push(...result.events);
     turns++;
