@@ -1,3 +1,4 @@
+import { BOT_LEVELS, type BotLevel } from "../bots";
 import { RANKS, type Card } from "../game/cards";
 import { MAX_PLAYERS, MIN_PLAYERS } from "../game/state";
 import { button, element } from "./dom";
@@ -8,6 +9,7 @@ export interface SetupChoice {
   players: number;
   automatic: number;
   seed: number;
+  level: BotLevel;
 }
 
 export class Overlay {
@@ -32,9 +34,10 @@ export class Overlay {
 
     const players = numberField("jogadores", MIN_PLAYERS, MAX_PLAYERS, 3);
     const automatic = numberField("automaticos", 0, MAX_PLAYERS - 1, 2);
+    const level = levelField();
     const seed = numberField("seed", 1, 99999, 1);
 
-    screen.append(players.label, automatic.label, seed.label);
+    screen.append(players.label, automatic.label, level.label, seed.label);
     screen.append(
       button("comecar", () => {
         const count = players.value();
@@ -43,6 +46,7 @@ export class Overlay {
           // Ao menos um humano: uma mesa so de bots nao seria jogavel.
           automatic: Math.min(automatic.value(), count - 1),
           seed: seed.value(),
+          level: level.value(),
         });
       }, "primary"),
     );
@@ -110,6 +114,21 @@ export class Overlay {
 
     this.show(screen);
   }
+}
+
+function levelField(): { label: HTMLElement; value: () => BotLevel } {
+  const wrapper = element("label", "", "nivel dos bots");
+  const select = element("select");
+
+  for (const level of BOT_LEVELS) {
+    const option = element("option", "", level);
+    option.value = level;
+    select.append(option);
+  }
+  select.value = "ardiloso";
+  wrapper.append(select);
+
+  return { label: wrapper, value: () => select.value as BotLevel };
 }
 
 function numberField(

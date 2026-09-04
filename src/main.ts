@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { cardId, type Card } from "./game/cards";
 import type { PlayerId } from "./game/state";
 import { viewFor } from "./game/view";
+import type { BotLevel } from "./bots";
 import { Audio } from "./app/audio";
 import { Banner } from "./app/banner";
 import { Director } from "./app/director";
@@ -98,9 +99,12 @@ function startGame(choice: SetupChoice): void {
   const names = Array.from({ length: choice.players }, (_, i) =>
     i < humans ? `Jogador ${i + 1}` : `Auto ${i + 1}`,
   );
-  const automatic = names
-    .map((_, index) => `p${index}` as PlayerId)
-    .slice(humans);
+  const automatic = new Map<PlayerId, BotLevel>(
+    names
+      .map((_, index) => `p${index}` as PlayerId)
+      .slice(humans)
+      .map((id) => [id, choice.level]),
+  );
 
   audio.unlock();
 

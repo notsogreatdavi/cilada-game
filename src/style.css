@@ -228,3 +228,12 @@ input[type="number"] {
 }
 
 #hud.busy #prompt { opacity: .5; }
+
+select {
+  font: inherit;
+  color: var(--paper);
+  background: var(--ink);
+  border: 1px solid var(--panel-line);
+  padding: .3rem;
+  margin-left: .5rem;
+}

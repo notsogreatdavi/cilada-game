@@ -1,13 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
+import type { BotLevel } from "../bots";
 import { legalActions } from "../game/legal";
 import { Session } from "./store";
 
-const HUMANS = { names: ["Ana", "Bia", "Caio"], automatic: [], seed: 1 };
+const HUMANS = {
+  names: ["Ana", "Bia", "Caio"],
+  automatic: new Map<string, BotLevel>(),
+  seed: 1,
+};
 
 function soloVsBots(): Session {
   return new Session({
     names: ["Ana", "Bot 1", "Bot 2"],
-    automatic: ["p1", "p2"],
+    automatic: new Map<string, BotLevel>([["p1", "aleatorio"], ["p2", "aleatorio"]]),
     seed: 3,
   });
 }

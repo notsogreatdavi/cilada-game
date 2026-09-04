@@ -1,6 +1,6 @@
 import type { Action } from "../game/actions";
 import type { GameEvent } from "../game/events";
-import { chooseRandomAction } from "../game/randomPlayer";
+import { botFor, chooseActionFor, type BotLevel } from "../bots";
 import { applyAction } from "../game/reducer";
 import { seedRng, type Rng } from "../game/rng";
 import {
@@ -21,7 +21,8 @@ import { redactEvents, type RedactedEvent } from "../game/view";
 
 export interface SessionOptions {
   names: readonly string[];
-  automatic: readonly PlayerId[];
+  /** Assentos automaticos e o nivel de cada um. */
+  automatic: ReadonlyMap<PlayerId, BotLevel>;
   seed: number;
 }
 
@@ -30,7 +31,7 @@ export type Listener = (session: Session) => void;
 export class Session {
   private state: GameState;
   private rng: Rng;
-  private readonly automatic: ReadonlySet<PlayerId>;
+  private readonly automatic: ReadonlyMap<PlayerId, BotLevel>;
   private readonly listeners = new Set<Listener>();
 
   /** Quem ja confirmou estar olhando a tela. */
@@ -43,7 +44,7 @@ export class Session {
   constructor(options: SessionOptions) {
     this.state = setupGame(options.names, options.seed);
     this.rng = seedRng(options.seed + 1000);
-    this.automatic = new Set(options.automatic);
+    this.automatic = new Map(options.automatic);
     this.syncHolder();
   }
 
@@ -75,6 +76,10 @@ export class Session {
 
   isAutomatic(id: PlayerId): boolean {
     return this.automatic.has(id);
+  }
+
+  private levelOf(id: PlayerId): BotLevel {
+    return this.automatic.get(id) ?? "aleatorio";
   }
 
   nameOf(id: PlayerId): string {
@@ -126,7 +131,7 @@ export class Session {
     const actor = this.actor;
     if (!actor || !this.automatic.has(actor)) return false;
 
-    const [action, rng] = chooseRandomAction(this.state, actor, this.rng);
+    const [action, rng] = chooseActionFor(botFor(this.levelOf(actor)), this.state, actor, this.rng);
     this.rng = rng;
     this.apply(action);
     this.syncHolder();
