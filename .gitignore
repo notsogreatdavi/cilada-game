@@ -10,3 +10,6 @@ dist/
 
 .DS_Store
 *.swp
+
+# Documento de trabalho local, fora do repo
+PLANEJAMENTO.md
