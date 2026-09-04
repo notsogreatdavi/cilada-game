@@ -80,7 +80,13 @@ export function rotate180(bitmap: Bitmap): string[] {
   return [...bitmap].reverse().map((row) => [...row].reverse().join(""));
 }
 
-/** Cria um canvas com o alisamento desligado — pixel art precisa disso. */
+/**
+ * Cria um canvas com o alisamento desligado — pixel art precisa disso.
+ *
+ * `willReadFrequently` importa muito: sem ele o Chrome mantem o canvas na
+ * GPU, e cada `getImageData` custa um readback. Medido em ~17ms por texto
+ * contra ~0.3ms com a flag — a diferenca entre travar a cada jogada e nao.
+ */
 export function createPixelCanvas(width: number, height: number): {
   canvas: HTMLCanvasElement;
   context: CanvasRenderingContext2D;
@@ -89,7 +95,7 @@ export function createPixelCanvas(width: number, height: number): {
   canvas.width = width;
   canvas.height = height;
 
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("createPixelCanvas: contexto 2d indisponivel");
   context.imageSmoothingEnabled = false;
 

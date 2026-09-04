@@ -42,15 +42,22 @@ export function pixelText(
   return canvas;
 }
 
+/** Um unico canvas de medicao para todos os textos: criar canvas custa. */
+let gauge: CanvasRenderingContext2D | null = null;
+
+function measurer(): CanvasRenderingContext2D {
+  gauge ??= createPixelCanvas(1, 1).context;
+  return gauge;
+}
+
 function render(text: string, options: PixelTextOptions): HTMLCanvasElement {
   const size = options.size ?? 9;
   const color = options.color ?? "#ffffff";
   const font = `${options.bold ? "bold " : ""}${size}px ui-monospace, monospace`;
 
-  // Uma passada so para medir, antes de dimensionar o canvas final.
-  const gauge = createPixelCanvas(1, 1);
-  gauge.context.font = font;
-  const width = Math.max(1, Math.ceil(gauge.context.measureText(text).width));
+  const gaugeContext = measurer();
+  gaugeContext.font = font;
+  const width = Math.max(1, Math.ceil(gaugeContext.measureText(text).width));
   const height = Math.ceil(size * 1.35);
 
   const { canvas, context } = createPixelCanvas(width, height);
@@ -109,9 +116,14 @@ export function pixelTextElement(
   const scale = options.scale ?? 2;
   const source = pixelText(text, options);
 
-  const image = source.cloneNode(true) as HTMLCanvasElement;
+  const image = document.createElement("canvas");
+  image.width = source.width;
+  image.height = source.height;
   const context = image.getContext("2d");
-  if (context) context.drawImage(source, 0, 0);
+  if (context) {
+    context.imageSmoothingEnabled = false;
+    context.drawImage(source, 0, 0);
+  }
 
   image.className = "pixel-text";
   image.style.width = `${source.width * scale}px`;
