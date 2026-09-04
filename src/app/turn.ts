@@ -1,7 +1,9 @@
 import type { Action } from "../game/actions";
 import { cardId, cardLabel, type Card } from "../game/cards";
 import { legalActions } from "../game/legal";
+import { viewFor } from "../game/view";
 import type { GameState, PlayerId } from "../game/state";
+import type { PlayerView } from "../game/view";
 import type { HudButton } from "./hud";
 
 /**
@@ -14,40 +16,47 @@ import type { HudButton } from "./hud";
 /** O que o jogador esta no meio de escolher. */
 export type Pending =
   | { kind: "none" }
+  /** Pelo botao: escolhe o alvo e depois declara no painel — permite blefar. */
   | { kind: "attack" }
-  | { kind: "attackTarget"; target: PlayerId }
+  /** Pela cena: a espada ja foi clicada, falta o alvo. Sempre honesto. */
+  | { kind: "attackWith"; declared: Card }
   | { kind: "steal"; card: Card }
   | { kind: "trade"; card: Card };
 
 export interface TurnOffer {
   prompt: string;
   buttons: HudButton[];
-  /** Oponentes clicaveis no HUD. */
+  /** Oponentes clicaveis, no HUD e na mesa. */
   targetable: PlayerId[];
   /** Cartas da mao clicaveis na mesa, por cardId. */
   clickableCards: Set<string>;
+  /** O monte aceita clique para comprar. */
+  deckClickable: boolean;
 }
 
 export function offerFor(
   state: GameState,
   actor: PlayerId,
   pending: Pending,
+  view: PlayerView = viewFor(state, actor),
 ): TurnOffer {
   const legal = legalActions(state, actor);
   const empty: TurnOffer = {
     prompt: "", buttons: [], targetable: [], clickableCards: new Set(),
+    deckClickable: false,
   };
 
   switch (state.phase.kind) {
     case "draw":
       return {
         ...empty,
-        prompt: "seu turno",
+        prompt: "seu turno — clique no monte para comprar",
         buttons: [{ label: "comprar carta", action: { kind: "draw" }, enabled: true, style: "primary" }],
+        deckClickable: true,
       };
 
     case "action":
-      return actionOffer(legal, pending);
+      return actionOffer(view, legal, pending);
 
     case "awaitingDefense":
       return defenseOffer(legal, state.phase.declared);
@@ -71,13 +80,28 @@ export function offerFor(
   }
 }
 
-function actionOffer(legal: readonly Action[], pending: Pending): TurnOffer {
+function actionOffer(
+  view: PlayerView,
+  legal: readonly Action[],
+  pending: Pending,
+): TurnOffer {
   if (pending.kind === "attack") {
     return {
       prompt: "escolha <span class='highlight'>quem</span> atacar",
       buttons: [{ label: "voltar", action: { kind: "cancel" }, enabled: true }],
       targetable: targetsOf(legal, "attack"),
       clickableCards: new Set(),
+      deckClickable: false,
+    };
+  }
+
+  if (pending.kind === "attackWith") {
+    return {
+      prompt: `${cardLabel(pending.declared)} — atacar <span class='highlight'>quem</span>?`,
+      buttons: [{ label: "voltar", action: { kind: "cancel" }, enabled: true }],
+      targetable: targetsOf(legal, "attack"),
+      clickableCards: new Set(),
+      deckClickable: false,
     };
   }
 
@@ -89,6 +113,7 @@ function actionOffer(legal: readonly Action[], pending: Pending): TurnOffer {
       buttons: [{ label: "voltar", action: { kind: "cancel" }, enabled: true }],
       targetable: targetsOf(legal, pending.kind),
       clickableCards: new Set(),
+      deckClickable: false,
     };
   }
 
@@ -109,13 +134,28 @@ function actionOffer(legal: readonly Action[], pending: Pending): TurnOffer {
       },
     ],
     targetable: [],
-    // Atacar nao entra aqui: e a unica acao que permite declarar carta que
-    // nao se tem, entao passa pelo painel das 13 espadas.
+    // As espadas da mao acendem para o ataque honesto. Blefar continua so
+    // pelo botao: a carta que se quer declarar nao esta na mao para clicar.
     clickableCards: new Set([
       ...cardsFrom(legal, "steal"),
       ...cardsFrom(legal, "trade"),
+      ...ownSpades(view, legal),
     ]),
+    deckClickable: false,
   };
+}
+
+/** Espadas que o jogador realmente tem e pode declarar sem mentir. */
+function ownSpades(view: PlayerView, legal: readonly Action[]): string[] {
+  const declarable = new Set(
+    legal.flatMap((action) =>
+      action.type === "attack" ? [cardId(action.declared)] : [],
+    ),
+  );
+
+  return view.you.hand
+    .filter((card) => card.suit === "spades" && declarable.has(cardId(card)))
+    .map(cardId);
 }
 
 function defenseOffer(legal: readonly Action[], declared: Card): TurnOffer {
@@ -133,6 +173,7 @@ function defenseOffer(legal: readonly Action[], declared: Card): TurnOffer {
     buttons,
     targetable: [],
     clickableCards: defenses,
+    deckClickable: false,
   };
 }
 
@@ -161,6 +202,8 @@ export function resolvePending(
       return { type: "steal", target, card: pending.card };
     case "trade":
       return { type: "trade", target, card: pending.card };
+    case "attackWith":
+      return { type: "attack", target, declared: pending.declared };
     default:
       return null;
   }

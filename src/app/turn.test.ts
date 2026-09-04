@@ -18,12 +18,23 @@ function table(hand: Card[], phase: GameState["phase"]): GameState {
 }
 
 describe("offerFor", () => {
-  it("na compra oferece so comprar", () => {
+  it("na compra oferece o botao e o monte", () => {
     const offer = offerFor(table([CLUB], { kind: "draw" }), "p0", { kind: "none" });
 
     expect(offer.buttons).toHaveLength(1);
     expect(offer.buttons[0]!.action).toEqual({ kind: "draw" });
+    expect(offer.deckClickable).toBe(true);
     expect(offer.targetable).toEqual([]);
+  });
+
+  it("o monte so aceita clique na fase de compra", () => {
+    for (const phase of [
+      { kind: "action" as const },
+      { kind: "discard" as const },
+    ]) {
+      expect(offerFor(table([CLUB], phase), "p0", { kind: "none" }).deckClickable)
+        .toBe(false);
+    }
   });
 
   it("desabilita roubar e trocar sem o naipe na mao", () => {
@@ -43,13 +54,23 @@ describe("offerFor", () => {
     expect(offer.clickableCards.has(cardId(CLUB))).toBe(true);
   });
 
-  it("nao torna a espada clicavel na mesa: ataque passa pelo painel", () => {
+  it("torna clicaveis as espadas que o jogador realmente tem", () => {
     const offer = offerFor(
       table([SPADE, CLUB], { kind: "action" }), "p0", { kind: "none" },
     );
 
-    expect(offer.clickableCards.has(cardId(SPADE))).toBe(false);
+    expect(offer.clickableCards.has(cardId(SPADE))).toBe(true);
     expect(offer.clickableCards.has(cardId(CLUB))).toBe(true);
+  });
+
+  it("clicar numa espada leva ao alvo, sem passar pelo painel", () => {
+    const offer = offerFor(
+      table([SPADE], { kind: "action" }), "p0",
+      { kind: "attackWith", declared: SPADE },
+    );
+
+    expect(offer.targetable).toEqual(["p1", "p2"]);
+    expect(offer.prompt).toContain("atacar");
   });
 
   it("lista alvos ao escolher atacar", () => {
@@ -135,8 +156,14 @@ describe("resolvePending", () => {
       .toEqual({ type: "trade", target: "p2", card: DIAMOND });
   });
 
+  it("monta o ataque honesto a partir da espada clicada", () => {
+    expect(resolvePending({ kind: "attackWith", declared: SPADE }, "p1"))
+      .toEqual({ type: "attack", target: "p1", declared: SPADE });
+  });
+
   it("nao monta nada sem carta escolhida", () => {
     expect(resolvePending({ kind: "none" }, "p1")).toBeNull();
+    // O botao de atacar ainda precisa do painel: a carta pode ser mentira.
     expect(resolvePending({ kind: "attack" }, "p1")).toBeNull();
   });
 });
