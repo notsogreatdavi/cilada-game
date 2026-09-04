@@ -31,6 +31,16 @@ const audio = new Audio();
 
 let session: Session | null = null;
 let pending: Pending = { kind: "none" };
+
+/**
+ * De quem e a perspectiva desenhada agora.
+ *
+ * Fica congelado durante toda a sequencia de animacao: o estado do motor ja
+ * avancou quando os eventos sao apresentados, entao usar o `actor` corrente
+ * faria a carta descartada voar do assento de outra pessoa — e a mesa girar
+ * de perspectiva no meio da animacao.
+ */
+let viewerId: PlayerId | null = null;
 let tableGroup: THREE.Group | null = null;
 let picker: CardPicker | null = null;
 let hovered: THREE.Mesh | null = null;
@@ -49,15 +59,12 @@ const presenter = new Presenter({
   nameOf: (id) => session?.nameOf(id) ?? id,
 });
 
-/**
- * O assento 0 e sempre de quem esta olhando: a cena e desenhada da
- * perspectiva do jogador da vez, entao os indices giram com ele.
- */
+/** O assento 0 e sempre de quem esta olhando; os demais giram em volta. */
 function seatIndexOf(id: PlayerId): number {
   if (!session) return 0;
 
   const players = session.currentState.players;
-  const viewer = session.actor ?? players[0]?.id ?? id;
+  const viewer = currentViewer();
   const viewerIndex = players.findIndex((player) => player.id === viewer);
   const targetIndex = players.findIndex((player) => player.id === id);
   if (viewerIndex < 0 || targetIndex < 0) return 0;
@@ -67,10 +74,17 @@ function seatIndexOf(id: PlayerId): number {
 
 const director = new Director({
   present: (event) => presenter.present(event),
-  step: () => session?.step() ?? false,
+  step: () => {
+    const moved = session?.step() ?? false;
+    // Sem isto a mesa ficaria congelada durante toda a rodada dos automaticos.
+    if (moved) drawTable();
+    return moved;
+  },
   take: () => session?.takeEvents() ?? [],
   onIdle: () => {
     setBusyStyle(false);
+    // Perspectiva liberada: agora a mesa pode girar para quem joga a seguir.
+    viewerId = null;
     drawTable();
     drawHud();
     refresh();
@@ -97,9 +111,8 @@ function startGame(choice: SetupChoice): void {
   overlay.close();
   banner.hide();
   setBusyStyle(false);
-  drawTable();
   drawHud();
-  runDirector();
+  runDirector(session.actor);
 }
 
 /** Chamado quando a fila de animacao esvazia: e quando a tela pode mudar. */
@@ -123,8 +136,16 @@ function refresh(): void {
   overlay.close();
 }
 
-/** Deixa o director tocar a fila antes de a tela voltar a aceitar cliques. */
-function runDirector(): void {
+/**
+ * Deixa o director tocar a fila antes de a tela voltar a aceitar cliques.
+ *
+ * A mesa e redesenhada AQUI, e nao so no fim: o estado ja esta atualizado,
+ * entao a mao ja aparece sem a carta descartada e o voo mostra ela saindo.
+ * Redesenhar so no fim deixava a carta visivel na mao durante todo o voo.
+ */
+function runDirector(viewer: PlayerId | null): void {
+  viewerId = viewer;
+  drawTable();
   director.begin();
   setBusyStyle(true);
 }
@@ -138,8 +159,11 @@ function setBusyStyle(busy: boolean): void {
 
 function takeDevice(): void {
   if (!session) return;
+
   session.takeDevice();
   overlay.close();
+  // Aqui a mesa gira de verdade: e o unico momento em que deve girar.
+  viewerId = null;
   drawTable();
   drawHud();
 }
@@ -153,11 +177,15 @@ function takeDevice(): void {
  * As animacoes da parte 2 vao exigir que a malha persista entre estados —
  * a troca por um mapa cardId -> mesh entra la, com caso de uso real.
  */
+function currentViewer(): PlayerId {
+  if (!session) return "p0";
+  return viewerId ?? session.actor ?? session.currentState.players[0]?.id ?? "p0";
+}
+
 function drawTable(): void {
   if (!session) return;
 
-  const actor = session.actor ?? "p0";
-  const view = viewFor(session.currentState, actor);
+  const view = viewFor(session.currentState, currentViewer());
 
   if (tableGroup) scene.scene.remove(tableGroup);
   const built = buildTable(view);
@@ -288,9 +316,11 @@ function findInHand(actor: PlayerId, id: string): Card | null {
 function dispatch(action: Parameters<Session["dispatch"]>[0]): void {
   if (!session || director.busy) return;
 
+  // Quem agiu segue sendo a perspectiva ate a animacao terminar.
+  const viewer = session.actor;
   pending = { kind: "none" };
   session.dispatch(action);
-  runDirector();
+  runDirector(viewer);
 }
 
 // --- ponteiro ---------------------------------------------------------------
