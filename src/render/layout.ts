@@ -13,9 +13,9 @@ export const CARD_WIDTH = 1;
 export const CARD_HEIGHT = CARD_WIDTH / CARD_ASPECT;
 export const CARD_THICKNESS = 0.02;
 
-const TABLE_RADIUS = 4.2;
-const FAN_SPREAD = 0.42;
-const FAN_MAX_ANGLE = 0.28;
+const TABLE_RADIUS = 3.3;
+const FAN_SPREAD = 0.72;
+const FAN_MAX_ANGLE = 0.2;
 const FAN_ARC_HEIGHT = 0.12;
 
 export interface Vec3 {

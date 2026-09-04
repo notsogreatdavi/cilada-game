@@ -124,3 +124,15 @@ describe("proporcao da carta", () => {
     expect(CARD_HEIGHT / CARD_WIDTH).toBeCloseTo(95 / 71, 3);
   });
 });
+
+describe("legibilidade do leque", () => {
+  it("espaca as cartas o bastante para o indice aparecer", () => {
+    const slots = fanLayout(6);
+
+    for (let i = 1; i < slots.length; i++) {
+      const gap = slots[i]!.position.x - slots[i - 1]!.position.x;
+      // O indice ocupa o canto esquerdo: a carta seguinte nao pode cobri-lo.
+      expect(gap).toBeGreaterThan(CARD_WIDTH * 0.4);
+    }
+  });
+});
