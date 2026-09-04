@@ -30,14 +30,20 @@ export function applyAction(state: GameState, action: Action): Result {
       return draw(state, actor);
     case "steal":
       return steal(state, actor, action.target, action.card);
+    case "attack":
+      return attack(state, actor, action.target, action.declared);
+    case "acceptAttack":
+      return acceptAttack(state, actor);
+    case "challenge":
+      return challenge(state, actor);
+    case "defend":
+      return defend(state, actor, action.card);
     case "trade":
       return offerTrade(state, actor, action.target, action.card);
     case "tradeBack":
       return completeTrade(state, actor, action.card);
     case "discard":
       return discard(state, actor, action.card);
-    default:
-      throw new Error(`applyAction: ${action.type} ainda nao implementado`);
   }
 }
 
@@ -125,6 +131,106 @@ function discard(state: GameState, actor: PlayerId, card: Card): Result {
     { ...dropped, discard: [...dropped.discard, card] },
     [{ type: "discarded", player: actor, card }],
   );
+}
+
+// --- ataque, desafio e defesa ------------------------------------------------
+
+/**
+ * O atacante so declara a carta; o motor deduz a honestidade perguntando se
+ * ela esta na mao. A carta declarada fica na mao ate a resolucao — ela pode
+ * precisar ser revelada.
+ */
+function attack(
+  state: GameState,
+  attacker: PlayerId,
+  target: PlayerId,
+  declared: Card,
+): Result {
+  return {
+    state: { ...state, phase: { kind: "awaitingDefense", attacker, target, declared } },
+    events: [{ type: "attacked", attacker, target, declared }],
+  };
+}
+
+function acceptAttack(state: GameState, target: PlayerId): Result {
+  const { attacker, declared } = defensePhase(state);
+
+  return resolveAttack(state, attacker, declared, target, [
+    { type: "attackAccepted", target },
+  ]);
+}
+
+function challenge(state: GameState, challenger: PlayerId): Result {
+  const { attacker, declared } = defensePhase(state);
+  const truthful = holdsDeclared(playerById(state, attacker), declared);
+  const loser = truthful ? challenger : attacker;
+
+  const events: GameEvent[] = [
+    { type: "challenged", challenger },
+    { type: "revealed", player: attacker, card: declared, truthful },
+  ];
+
+  return resolveAttack(state, attacker, declared, loser, events);
+}
+
+/** Copas anula o ataque. O motor exige a carta real, entao nao ha o que acusar. */
+function defend(state: GameState, defender: PlayerId, heart: Card): Result {
+  const { attacker, declared } = defensePhase(state);
+
+  const spent = spendDeclared(
+    updateHand(state, defender, (hand) => removeCard(hand, heart)),
+    attacker,
+    declared,
+  );
+
+  return endAction({ ...spent, discard: [...spent.discard, heart] }, attacker, [
+    { type: "defended", player: defender, card: heart },
+  ]);
+}
+
+function resolveAttack(
+  state: GameState,
+  attacker: PlayerId,
+  declared: Card,
+  loser: PlayerId,
+  events: GameEvent[],
+): Result {
+  const spent = spendDeclared(state, attacker, declared);
+  const [afterChip, chipEvents] = loseChip(spent, loser);
+
+  return endAction(afterChip, attacker, [...events, ...chipEvents]);
+}
+
+/** Acao honesta gasta a carta; blefe nao gasta nada e cai na fase de descarte. */
+function spendDeclared(state: GameState, attacker: PlayerId, declared: Card): GameState {
+  if (!holdsDeclared(playerById(state, attacker), declared)) return state;
+
+  return {
+    ...updateHand(state, attacker, (hand) => removeCard(hand, declared)),
+    discard: [...state.discard, declared],
+  };
+}
+
+function loseChip(state: GameState, id: PlayerId): [GameState, GameEvent[]] {
+  const chips = playerById(state, id).chips - 1;
+  const events: GameEvent[] = [{ type: "chipLost", player: id, remaining: chips }];
+
+  return [
+    {
+      ...state,
+      players: state.players.map((player) =>
+        player.id === id ? { ...player, chips } : player,
+      ),
+    },
+    events,
+  ];
+}
+
+function defensePhase(state: GameState): { attacker: PlayerId; declared: Card } {
+  if (state.phase.kind !== "awaitingDefense") {
+    throw new Error("defensePhase: fase incorreta");
+  }
+  return { attacker: state.phase.attacker, declared: state.phase.declared };
 }
 
 // --- transicoes -------------------------------------------------------------
