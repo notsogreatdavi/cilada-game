@@ -4,6 +4,7 @@ import type { GameEvent } from "./events";
 import { isLegal } from "./legal";
 import { nextInt } from "./rng";
 import {
+  activePlayers,
   HAND_SIZE,
   nextTurn,
   playerById,
@@ -213,14 +214,23 @@ function spendDeclared(state: GameState, attacker: PlayerId, declared: Card): Ga
 
 function loseChip(state: GameState, id: PlayerId): [GameState, GameEvent[]] {
   const chips = playerById(state, id).chips - 1;
+  const eliminated = chips <= 0;
+
   const events: GameEvent[] = [{ type: "chipLost", player: id, remaining: chips }];
+  if (eliminated) events.push({ type: "eliminated", player: id });
 
   return [
     {
       ...state,
       players: state.players.map((player) =>
-        player.id === id ? { ...player, chips } : player,
+        player.id === id
+          ? { ...player, chips, eliminated, hand: eliminated ? [] : player.hand }
+          : player,
       ),
+      // A mao do eliminado volta ao descarte: as cartas seguem no jogo.
+      discard: eliminated
+        ? [...state.discard, ...playerById(state, id).hand]
+        : state.discard,
     },
     events,
   ];
@@ -241,9 +251,13 @@ function defensePhase(state: GameState): { attacker: PlayerId; declared: Card } 
  * termina com uma a mais e precisa descartar.
  */
 function endAction(state: GameState, actor: PlayerId, events: GameEvent[]): Result {
-  const hand = playerById(state, actor).hand.length;
+  const finished = checkVictory(state, events);
+  if (finished) return finished;
 
-  if (hand > HAND_SIZE) {
+  const player = playerById(state, actor);
+  if (player.eliminated) return endTurn(state, events);
+
+  if (player.hand.length > HAND_SIZE) {
     return { state: { ...state, phase: { kind: "discard" } }, events };
   }
 
@@ -251,11 +265,28 @@ function endAction(state: GameState, actor: PlayerId, events: GameEvent[]): Resu
 }
 
 function endTurn(state: GameState, events: GameEvent[]): Result {
+  const finished = checkVictory(state, events);
+  if (finished) return finished;
+
   const turn = nextTurn(state);
 
   return {
     state: { ...state, turn, phase: { kind: "draw" } },
     events: [...events, { type: "turnPassed", to: state.players[turn]?.id ?? "" }],
+  };
+}
+
+/** Ultimo de pe vence. Checado apos toda perda de ficha. */
+function checkVictory(state: GameState, events: GameEvent[]): Result | null {
+  const survivors = activePlayers(state);
+  if (survivors.length > 1) return null;
+
+  const winner = survivors[0];
+  if (!winner) throw new Error("checkVictory: mesa sem sobreviventes");
+
+  return {
+    state: { ...state, phase: { kind: "gameOver", winner: winner.id } },
+    events: [...events, { type: "gameOver", winner: winner.id }],
   };
 }
 
