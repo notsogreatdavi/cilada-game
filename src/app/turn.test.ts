@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cardId, type Card } from "../game/cards";
 import { setupGame, type GameState } from "../game/state";
+import { promptToText } from "./prompt";
 import { offerFor, resolvePending } from "./turn";
 
 const CLUB: Card = { suit: "clubs", rank: "4" };
@@ -70,7 +71,7 @@ describe("offerFor", () => {
     );
 
     expect(offer.targetable).toEqual(["p1", "p2"]);
-    expect(offer.prompt).toContain("atacar");
+    expect(promptToText(offer.prompt)).toContain("atacar");
   });
 
   it("lista alvos ao escolher atacar", () => {
@@ -86,7 +87,7 @@ describe("offerFor", () => {
     );
 
     expect(offer.targetable).toEqual(["p1", "p2"]);
-    expect(offer.prompt).toContain("roubar de");
+    expect(promptToText(offer.prompt)).toContain("roubar de");
   });
 });
 
@@ -112,7 +113,7 @@ describe("offerFor na defesa", () => {
   it("nao oferece defender sem copas", () => {
     const offer = defending([CLUB]);
     expect(offer.clickableCards.size).toBe(0);
-    expect(offer.prompt).not.toContain("copas");
+    expect(promptToText(offer.prompt)).not.toContain("copas");
   });
 });
 
@@ -135,7 +136,7 @@ describe("offerFor nas fases de carta", () => {
     );
 
     expect(offer.clickableCards.size).toBe(2);
-    expect(offer.prompt).toContain("troca");
+    expect(promptToText(offer.prompt)).toContain("troca");
   });
 
   it("nao oferece nada apos o fim", () => {

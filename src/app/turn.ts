@@ -1,10 +1,11 @@
 import type { Action } from "../game/actions";
-import { cardId, cardLabel, type Card } from "../game/cards";
+import { cardId, type Card } from "../game/cards";
 import { legalActions } from "../game/legal";
 import { viewFor } from "../game/view";
 import type { GameState, PlayerId } from "../game/state";
 import type { PlayerView } from "../game/view";
 import type { HudButton } from "./hud";
+import { card, highlight, text, type PromptPart } from "./prompt";
 
 /**
  * Traduz a fase do jogo no que a tela oferece.
@@ -24,7 +25,7 @@ export type Pending =
   | { kind: "trade"; card: Card };
 
 export interface TurnOffer {
-  prompt: string;
+  prompt: PromptPart[];
   buttons: HudButton[];
   /** Oponentes clicaveis, no HUD e na mesa. */
   targetable: PlayerId[];
@@ -42,7 +43,7 @@ export function offerFor(
 ): TurnOffer {
   const legal = legalActions(state, actor);
   const empty: TurnOffer = {
-    prompt: "", buttons: [], targetable: [], clickableCards: new Set(),
+    prompt: [], buttons: [], targetable: [], clickableCards: new Set(),
     deckClickable: false,
   };
 
@@ -50,7 +51,7 @@ export function offerFor(
     case "draw":
       return {
         ...empty,
-        prompt: "seu turno — clique no monte para comprar",
+        prompt: [text("seu turno — clique no monte para comprar")],
         buttons: [{ label: "comprar carta", action: { kind: "draw" }, enabled: true, style: "primary" }],
         deckClickable: true,
       };
@@ -64,14 +65,14 @@ export function offerFor(
     case "awaitingTrade":
       return {
         ...empty,
-        prompt: "escolha a carta que voce da em troca",
+        prompt: [text("escolha a carta que voce da em troca")],
         clickableCards: cardsFrom(legal, "tradeBack"),
       };
 
     case "discard":
       return {
         ...empty,
-        prompt: "descarte uma carta",
+        prompt: [text("descarte uma carta")],
         clickableCards: cardsFrom(legal, "discard"),
       };
 
@@ -87,7 +88,7 @@ function actionOffer(
 ): TurnOffer {
   if (pending.kind === "attack") {
     return {
-      prompt: "escolha <span class='highlight'>quem</span> atacar",
+      prompt: [text("escolha "), highlight("quem"), text(" atacar")],
       buttons: [{ label: "voltar", action: { kind: "cancel" }, enabled: true }],
       targetable: targetsOf(legal, "attack"),
       clickableCards: new Set(),
@@ -97,7 +98,7 @@ function actionOffer(
 
   if (pending.kind === "attackWith") {
     return {
-      prompt: `${cardLabel(pending.declared)} — atacar <span class='highlight'>quem</span>?`,
+      prompt: [card(pending.declared), text(" — atacar "), highlight("quem"), text("?")],
       buttons: [{ label: "voltar", action: { kind: "cancel" }, enabled: true }],
       targetable: targetsOf(legal, "attack"),
       clickableCards: new Set(),
@@ -109,7 +110,7 @@ function actionOffer(
     const verb = pending.kind === "steal" ? "roubar de" : "trocar com";
 
     return {
-      prompt: `${cardLabel(pending.card)} — ${verb} <span class='highlight'>quem</span>?`,
+      prompt: [card(pending.card), text(` — ${verb} `), highlight("quem"), text("?")],
       buttons: [{ label: "voltar", action: { kind: "cancel" }, enabled: true }],
       targetable: targetsOf(legal, pending.kind),
       clickableCards: new Set(),
@@ -121,7 +122,7 @@ function actionOffer(
   const canTrade = legal.some((action) => action.type === "trade");
 
   return {
-    prompt: "escolha uma acao",
+    prompt: [text("escolha uma acao")],
     buttons: [
       { label: "atacar ♠", action: { kind: "attack" }, enabled: true },
       {
@@ -167,9 +168,11 @@ function defenseOffer(legal: readonly Action[], declared: Card): TurnOffer {
   ];
 
   return {
-    prompt:
-      `atacado com <span class='highlight'>${cardLabel(declared)}</span>` +
-      (defenses.size > 0 ? " — ou clique numa copas para defender" : ""),
+    prompt: [
+      text("atacado com "),
+      card(declared),
+      text(defenses.size > 0 ? " — ou clique numa copas para defender" : ""),
+    ],
     buttons,
     targetable: [],
     clickableCards: defenses,

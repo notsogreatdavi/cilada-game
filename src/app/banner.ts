@@ -1,4 +1,8 @@
+import { cardBadgeElement } from "./cardBadge";
 import { element } from "./dom";
+import { pixelTextElement } from "./pixelText";
+import { promptToText, type PromptPart } from "./prompt";
+import { PALETTE } from "../render/palette";
 
 /**
  * Aviso central para os momentos que decidem a partida.
@@ -18,10 +22,28 @@ export class Banner {
     root.append(this.node);
   }
 
-  show(text: string, tone: BannerTone = "neutral", duration = 1.2): void {
+  show(
+    parts: readonly PromptPart[],
+    tone: BannerTone = "neutral",
+    duration = 1.2,
+  ): void {
     if (this.timer !== null) window.clearTimeout(this.timer);
 
-    this.node.textContent = text;
+    this.node.replaceChildren();
+    this.node.setAttribute("aria-label", promptToText(parts));
+
+    for (const part of parts) {
+      this.node.append(
+        part.kind === "card"
+          ? cardBadgeElement(part.card, 3)
+          : pixelTextElement(part.text, {
+              size: 11,
+              color: part.kind === "highlight" ? PALETTE.gold : PALETTE.cardFace,
+              bold: part.kind === "highlight",
+            }),
+      );
+    }
+
     this.node.className = `banner visible ${tone}`;
 
     this.timer = window.setTimeout(() => {

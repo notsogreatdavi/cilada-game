@@ -1,9 +1,11 @@
-import { cardLabel } from "../game/cards";
+
 import { PALETTE } from "../render/palette";
 import type { PlayerId } from "../game/state";
 import type { PlayerView, RedactedEvent } from "../game/view";
 import { button, element } from "./dom";
+import { cardBadgeElement } from "./cardBadge";
 import { pixelTextElement } from "./pixelText";
+import { card, promptToText, text, type PromptPart } from "./prompt";
 import { chipElement } from "./sprites";
 
 /**
@@ -33,7 +35,7 @@ export type HudAction =
 export interface HudModel {
   view: PlayerView;
   muted: boolean;
-  prompt: string;
+  prompt: readonly PromptPart[];
   buttons: HudButton[];
   targetable: readonly PlayerId[];
   log: readonly RedactedEvent[];
@@ -80,22 +82,13 @@ export class Hud {
     this.renderLog(model.log, model.nameOf);
   }
 
-  /**
-   * O prompt vem com trechos marcados em <span class="highlight">. Texto
-   * pixelizado e imagem, entao a marcacao vira dois pedacos com cores
-   * diferentes em vez de HTML aninhado.
-   */
-  private renderPrompt(markup: string): void {
+  /** Cada pedaco vira o seu proprio elemento; o tipo diz qual. */
+  private renderPrompt(parts: readonly PromptPart[]): void {
     this.prompt.replaceChildren();
+    this.prompt.setAttribute("aria-label", promptToText(parts));
 
-    for (const part of splitHighlights(markup)) {
-      this.prompt.append(
-        pixelTextElement(part.text, {
-          size: 10,
-          color: part.highlight ? PALETTE.gold : PALETTE.cardFace,
-          bold: part.highlight,
-        }),
-      );
+    for (const part of parts) {
+      this.prompt.append(promptElement(part));
     }
   }
 
@@ -163,13 +156,17 @@ export class Hud {
     // Apenas o que cabe no painel: cada linha e um canvas, e gerar o que
     // ninguem ve so custaria tempo.
     for (const event of events.slice(-LOG_LINES).reverse()) {
-      const line = element("div", logClass(event));
-      line.append(
-        pixelTextElement(describe(event, nameOf), {
-          size: 8,
-          color: logColor(event),
-        }),
-      );
+      const line = element("div", `log-line ${logClass(event)}`);
+      const color = logColor(event);
+
+      for (const part of describe(event, nameOf)) {
+        line.append(
+          part.kind === "card"
+            ? cardBadgeElement(part.card, 2)
+            : pixelTextElement(part.text, { size: 8, color }),
+        );
+      }
+
       this.log.append(line);
     }
   }
@@ -203,61 +200,59 @@ function logColor(event: RedactedEvent): string {
   }
 }
 
-export interface PromptPart {
-  text: string;
-  highlight: boolean;
-}
-
-/** Quebra o markup do prompt em pedacos de cor, sem interpretar HTML. */
-export function splitHighlights(markup: string): PromptPart[] {
-  const parts: PromptPart[] = [];
-  const pattern = /<span class='highlight'>(.*?)<\/span>/g;
-  let last = 0;
-
-  for (const match of markup.matchAll(pattern)) {
-    const before = markup.slice(last, match.index);
-    if (before) parts.push({ text: before, highlight: false });
-    parts.push({ text: match[1] ?? "", highlight: true });
-    last = (match.index ?? 0) + match[0].length;
+function promptElement(part: PromptPart): HTMLElement {
+  switch (part.kind) {
+    case "card":
+      return cardBadgeElement(part.card, 3);
+    case "highlight":
+      return pixelTextElement(part.text, {
+        size: 10, color: PALETTE.gold, bold: true,
+      });
+    case "text":
+      return pixelTextElement(part.text, { size: 10, color: PALETTE.cardFace });
   }
-
-  const tail = markup.slice(last);
-  if (tail) parts.push({ text: tail, highlight: false });
-
-  return parts.length > 0 ? parts : [{ text: markup, highlight: false }];
 }
 
-function describe(event: RedactedEvent, nameOf: (id: PlayerId) => string): string {
+/** Descreve um evento em pedacos: cartas viram selo, o resto vira texto. */
+export function describe(
+  event: RedactedEvent,
+  nameOf: (id: PlayerId) => string,
+): PromptPart[] {
+  const who = (id: PlayerId) => text(nameOf(id));
+
   switch (event.type) {
     case "drew":
-      return `${nameOf(event.player)} comprou`;
+      return [who(event.player), text(" comprou")];
     case "attacked":
-      return `${nameOf(event.attacker)} ataca ${nameOf(event.target)}: ${cardLabel(event.declared)}`;
+      return [
+        who(event.attacker), text(" ataca "), who(event.target), text(": "),
+        card(event.declared),
+      ];
     case "attackAccepted":
-      return `${nameOf(event.target)} aceitou`;
+      return [who(event.target), text(" aceitou")];
     case "challenged":
-      return `${nameOf(event.challenger)} gritou blefe!`;
+      return [who(event.challenger), text(" gritou blefe!")];
     case "revealed":
       return event.truthful
-        ? `era verdade: ${cardLabel(event.card)}`
-        : `era blefe: nao tinha ${cardLabel(event.card)}`;
+        ? [text("era verdade: "), card(event.card)]
+        : [text("era blefe: nao tinha "), card(event.card)];
     case "defended":
-      return `${nameOf(event.player)} defendeu com copas`;
+      return [who(event.player), text(" defendeu com copas")];
     case "stole":
-      return `${nameOf(event.thief)} roubou de ${nameOf(event.target)}`;
+      return [who(event.thief), text(" roubou de "), who(event.target)];
     case "traded":
-      return `${nameOf(event.initiator)} trocou com ${nameOf(event.target)}`;
+      return [who(event.initiator), text(" trocou com "), who(event.target)];
     case "discarded":
-      return `${nameOf(event.player)} descartou ${cardLabel(event.card)}`;
+      return [who(event.player), text(" descartou "), card(event.card)];
     case "chipLost":
-      return `${nameOf(event.player)} perdeu ficha (${event.remaining})`;
+      return [who(event.player), text(` perdeu ficha (${event.remaining})`)];
     case "deckReshuffled":
-      return `descarte reembaralhado`;
+      return [text("descarte reembaralhado")];
     case "eliminated":
-      return `${nameOf(event.player)} esta fora`;
+      return [who(event.player), text(" esta fora")];
     case "turnPassed":
-      return `— vez de ${nameOf(event.to)} —`;
+      return [text("— vez de "), who(event.to), text(" —")];
     case "gameOver":
-      return `FIM: ${nameOf(event.winner)} venceu`;
+      return [text("FIM: "), who(event.winner), text(" venceu")];
   }
 }

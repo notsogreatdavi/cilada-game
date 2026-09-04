@@ -1,4 +1,4 @@
-import { cardLabel, type Card } from "../game/cards";
+import type { Card } from "../game/cards";
 import type { PlayerId } from "../game/state";
 import type { RedactedEvent } from "../game/view";
 import {
@@ -10,6 +10,7 @@ import {
 import { CardFlights } from "../render/flyingCard";
 import type { Audio } from "./audio";
 import type { Banner } from "./banner";
+import { card as cardPart, text } from "./prompt";
 
 /**
  * Traduz cada evento numa animacao, num som e num aviso.
@@ -60,15 +61,18 @@ export class Presenter {
 
       case "attacked":
         this.deps.audio.play("card");
-        this.deps.banner.show(
-          `${this.deps.nameOf(event.attacker)} ataca ${this.deps.nameOf(event.target)}` +
-            ` com ${cardLabel(event.declared)}`,
-        );
+        this.deps.banner.show([
+          text(`${this.deps.nameOf(event.attacker)} ataca `),
+          text(`${this.deps.nameOf(event.target)} com `),
+          cardPart(event.declared),
+        ]);
         return 0.9;
 
       case "challenged":
         this.deps.audio.play("challenge");
-        this.deps.banner.show(`${this.deps.nameOf(event.challenger)} grita BLEFE!`, "bluff", 1);
+        this.deps.banner.show(
+          [text(`${this.deps.nameOf(event.challenger)} grita BLEFE!`)], "bluff", 1,
+        );
         return 0.7;
 
       case "revealed":
@@ -76,7 +80,9 @@ export class Presenter {
 
       case "defended":
         this.deps.audio.play("card");
-        this.deps.banner.show(`${this.deps.nameOf(event.player)} defendeu com copas`);
+        this.deps.banner.show([
+          text(`${this.deps.nameOf(event.player)} defendeu com copas`),
+        ]);
         this.deps.flights.fly({
           from: this.seatOf(event.player),
           to: above(CENTRE),
@@ -114,15 +120,15 @@ export class Presenter {
       case "chipLost":
         this.deps.audio.play("chip");
         this.deps.banner.show(
-          `${this.deps.nameOf(event.player)} perde uma ficha`,
-          "bluff",
-          0.8,
+          [text(`${this.deps.nameOf(event.player)} perde uma ficha`)], "bluff", 0.8,
         );
         return 0.6;
 
       case "eliminated":
         this.deps.audio.play("chip");
-        this.deps.banner.show(`${this.deps.nameOf(event.player)} esta fora`, "bluff");
+        this.deps.banner.show(
+          [text(`${this.deps.nameOf(event.player)} esta fora`)], "bluff",
+        );
         return 0.9;
 
       case "gameOver":
@@ -155,7 +161,7 @@ export class Presenter {
     this.deps.audio.play("reveal");
     this.deps.flights.reveal(CENTRE, card, 0.9);
     this.deps.banner.show(
-      truthful ? `ERA VERDADE: ${cardLabel(card)}` : "ERA BLEFE",
+      truthful ? [text("ERA VERDADE: "), cardPart(card)] : [text("ERA BLEFE")],
       truthful ? "truth" : "bluff",
       1.6,
     );

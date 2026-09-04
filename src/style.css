@@ -52,10 +52,22 @@ body {
 /* --- imagens de pixel ----------------------------------------------------- */
 
 .pixel-text,
-.chip-sprite {
+.chip-sprite,
+.card-badge {
   image-rendering: pixelated;
   display: block;
 }
+
+/* Selo e texto convivem na mesma linha, alinhados pelo meio. */
+#prompt,
+#banner,
+.log-line {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+}
+
+.log-line { min-height: 1.1rem; }
 
 .pixel-line { display: flex; align-items: center; gap: .3rem; }
 
