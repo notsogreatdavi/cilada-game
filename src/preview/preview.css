@@ -1,0 +1,65 @@
+/* Preview das texturas. O fundo e o feltro para julgar a carta em contexto. */
+
+:root {
+  --felt: #2f6b4f;
+  --felt-shadow: #26543f;
+  --ink: #1a1a24;
+  --gold: #e8b84b;
+  --paper: #f4ecd8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--felt-shadow);
+  color: var(--paper);
+  font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace;
+}
+
+#app { max-width: 78rem; margin: 0 auto; }
+
+h1 { font-size: 1.1rem; color: var(--gold); margin: 0 0 .25rem; }
+h2 { font-size: .9rem; margin: 1.5rem 0 .5rem; opacity: .8; }
+
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+  padding: .75rem 0;
+  margin-bottom: 1rem;
+  background: var(--felt-shadow);
+  border-bottom: 1px solid rgba(244, 236, 216, .2);
+}
+
+button {
+  font: inherit;
+  color: var(--paper);
+  background: transparent;
+  border: 1px solid rgba(244, 236, 216, .35);
+  padding: .3rem .7rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--gold); color: var(--gold); }
+button[aria-pressed="true"] { border-color: var(--gold); color: var(--ink); background: var(--gold); }
+
+.felt {
+  background: var(--felt);
+  border: 1px solid rgba(0, 0, 0, .3);
+  padding: 1rem;
+}
+
+.grid { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-start; }
+
+/* O ponto do preview: sem isto o navegador borra os pixels ao ampliar. */
+canvas {
+  image-rendering: pixelated;
+  display: block;
+}
+
+.dim { opacity: .65; }
