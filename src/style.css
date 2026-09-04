@@ -14,3 +14,17 @@ body {
   width: 100vw;
   height: 100vh;
 }
+
+/* Atalho para a interface jogavel enquanto a cena 3D esta vazia. */
+#to-harness {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  color: #88c0d0;
+  font: 14px ui-monospace, Menlo, monospace;
+  text-decoration: none;
+  border: 1px solid #4c566a;
+  padding: .4rem .7rem;
+}
+
+#to-harness:hover { border-color: #88c0d0; }
