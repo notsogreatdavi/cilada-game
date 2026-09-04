@@ -1,5 +1,6 @@
 import { RANKS, SUITS, cardId, type Card } from "../game/cards";
 import { CARD_HEIGHT, CARD_WIDTH, cardBackTexture, cardFaceTexture } from "../render/cardTexture";
+import { cardBadgeElement } from "../app/cardBadge";
 
 /**
  * Galeria das 52 cartas.
@@ -69,6 +70,21 @@ function render(): void {
     controls.append(element);
   }
   screen.append(controls);
+
+  // Os selos usados nos avisos do jogo. Ficam aqui porque esta pagina e
+  // estatica: da para conferir a legibilidade por screenshot sem depender
+  // de a aba estar visivel.
+  const badges = document.createElement("div");
+  badges.innerHTML = `<h2>selos dos avisos — escala ${scale >= 3 ? 3 : 2}×</h2>`;
+  const badgeGrid = document.createElement("div");
+  badgeGrid.className = "grid felt";
+  for (const suit of SUITS) {
+    for (const rank of RANKS) {
+      badgeGrid.append(cardBadgeElement({ suit, rank }, scale >= 3 ? 3 : 2));
+    }
+  }
+  badges.append(badgeGrid);
+  screen.append(badges);
 
   const back = document.createElement("div");
   back.innerHTML = "<h2>verso</h2>";

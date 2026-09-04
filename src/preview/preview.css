@@ -63,3 +63,8 @@ canvas {
 }
 
 .dim { opacity: .65; }
+
+.card-badge {
+  image-rendering: pixelated;
+  display: block;
+}
