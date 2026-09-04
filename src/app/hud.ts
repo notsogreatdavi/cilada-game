@@ -17,6 +17,7 @@ export interface HudCallbacks {
 }
 
 export type HudAction =
+  | { kind: "mute" }
   | { kind: "draw" }
   | { kind: "attack" }
   | { kind: "steal" }
@@ -28,6 +29,7 @@ export type HudAction =
 
 export interface HudModel {
   view: PlayerView;
+  muted: boolean;
   prompt: string;
   buttons: HudButton[];
   targetable: readonly PlayerId[];
@@ -69,7 +71,7 @@ export class Hud {
 
   render(model: HudModel): void {
     this.renderOpponents(model);
-    this.renderYou(model.view);
+    this.renderYou(model.view, model.muted);
     this.prompt.innerHTML = model.prompt;
     this.renderActions(model.buttons);
     this.renderLog(model.log, model.nameOf);
@@ -98,9 +100,12 @@ export class Hud {
     }
   }
 
-  private renderYou(view: PlayerView): void {
+  private renderYou(view: PlayerView, muted: boolean): void {
     const menu = element("div", "menu");
-    menu.append(button("nova partida", () => this.callbacks.onAction({ kind: "restart" })));
+    menu.append(
+      button("nova partida", () => this.callbacks.onAction({ kind: "restart" })),
+      button(muted ? "som off" : "som on", () => this.callbacks.onAction({ kind: "mute" })),
+    );
 
     this.you.replaceChildren(
       element("div", "name", view.you.name),

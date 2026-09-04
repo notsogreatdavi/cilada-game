@@ -2,12 +2,17 @@ import * as THREE from "three";
 import { cardId, type Card } from "./game/cards";
 import type { PlayerId } from "./game/state";
 import { viewFor } from "./game/view";
+import { Audio } from "./app/audio";
+import { Banner } from "./app/banner";
+import { Director } from "./app/director";
 import { Hud, type HudAction } from "./app/hud";
+import { Presenter } from "./app/presenter";
 import { require as requireElement } from "./app/dom";
 import { Overlay, type SetupChoice } from "./app/screens";
 import { Session } from "./app/store";
 import { offerFor, resolvePending, type Pending } from "./app/turn";
 import { handRestHeight } from "./render/layout";
+import { CardFlights } from "./render/flyingCard";
 import { CardPicker } from "./render/picking";
 import { createTableScene, handleResize } from "./render/scene";
 import { buildTable } from "./render/table";
@@ -20,6 +25,9 @@ const overlayRoot = requireElement<HTMLElement>("#overlay");
 const scene = createTableScene(canvas);
 const overlay = new Overlay(overlayRoot);
 const tweens = new TweenGroup();
+const flights = new CardFlights(scene.scene, tweens);
+const banner = new Banner(hudRoot);
+const audio = new Audio();
 
 let session: Session | null = null;
 let pending: Pending = { kind: "none" };
@@ -30,6 +38,43 @@ let hovered: THREE.Mesh | null = null;
 const hud = new Hud(hudRoot, {
   onTarget: chooseTarget,
   onAction: runAction,
+});
+
+const presenter = new Presenter({
+  flights,
+  banner,
+  audio,
+  seatCount: () => session?.currentState.players.length ?? 3,
+  seatIndexOf: (id) => seatIndexOf(id),
+  nameOf: (id) => session?.nameOf(id) ?? id,
+});
+
+/**
+ * O assento 0 e sempre de quem esta olhando: a cena e desenhada da
+ * perspectiva do jogador da vez, entao os indices giram com ele.
+ */
+function seatIndexOf(id: PlayerId): number {
+  if (!session) return 0;
+
+  const players = session.currentState.players;
+  const viewer = session.actor ?? players[0]?.id ?? id;
+  const viewerIndex = players.findIndex((player) => player.id === viewer);
+  const targetIndex = players.findIndex((player) => player.id === id);
+  if (viewerIndex < 0 || targetIndex < 0) return 0;
+
+  return (targetIndex - viewerIndex + players.length) % players.length;
+}
+
+const director = new Director({
+  present: (event) => presenter.present(event),
+  step: () => session?.step() ?? false,
+  take: () => session?.takeEvents() ?? [],
+  onIdle: () => {
+    setBusyStyle(false);
+    drawTable();
+    drawHud();
+    refresh();
+  },
 });
 
 // --- ciclo de vida ----------------------------------------------------------
@@ -43,38 +88,60 @@ function startGame(choice: SetupChoice): void {
     .map((_, index) => `p${index}` as PlayerId)
     .slice(humans);
 
+  audio.unlock();
+
   session = new Session({ names, automatic, seed: choice.seed });
-  session.subscribe(refresh);
   pending = { kind: "none" };
+  director.reset();
 
   overlay.close();
-  refresh();
+  banner.hide();
+  setBusyStyle(false);
+  drawTable();
+  drawHud();
+  runDirector();
 }
 
+/** Chamado quando a fila de animacao esvazia: e quando a tela pode mudar. */
 function refresh(): void {
   if (!session) return;
 
   if (session.finished) {
     const winner = session.winner;
-    drawTable();
     if (winner) overlay.gameOver(session.nameOf(winner), () => overlay.setup(startGame));
     return;
   }
 
   if (session.awaitingHandoff) {
-    // A cena continua desenhada, mas coberta: ninguem ve a mao alheia.
+    // A cena fica coberta ate a pessoa certa confirmar: sem isso o hotseat
+    // vazaria a mao de quem acabou de jogar.
     const actor = session.actor;
     if (actor) overlay.handoff(session.nameOf(actor), takeDevice);
     return;
   }
 
   overlay.close();
-  drawTable();
-  drawHud();
+}
+
+/** Deixa o director tocar a fila antes de a tela voltar a aceitar cliques. */
+function runDirector(): void {
+  director.begin();
+  setBusyStyle(true);
+}
+
+/** Avisa na tela que a entrada esta travada, para o clique ignorado nao
+ * parecer o jogo ter travado. */
+function setBusyStyle(busy: boolean): void {
+  hudRoot.classList.toggle("busy", busy);
+  canvas.style.cursor = busy ? "default" : "auto";
 }
 
 function takeDevice(): void {
-  session?.takeDevice();
+  if (!session) return;
+  session.takeDevice();
+  overlay.close();
+  drawTable();
+  drawHud();
 }
 
 // --- cena -------------------------------------------------------------------
@@ -111,6 +178,7 @@ function drawHud(): void {
 
   hud.render({
     view: viewFor(session.currentState, actor),
+    muted: audio.isMuted,
     prompt: offer.prompt,
     buttons: offer.buttons,
     targetable: offer.targetable,
@@ -123,6 +191,7 @@ function drawHud(): void {
 
 function runAction(action: HudAction): void {
   if (!session) return;
+  if (director.busy && action.kind !== "restart") return;
 
   switch (action.kind) {
     case "draw":
@@ -142,13 +211,18 @@ function runAction(action: HudAction): void {
     case "cancel":
       pending = { kind: "none" };
       return drawHud();
+    case "mute":
+      audio.toggleMute();
+      return drawHud();
     case "restart":
+      director.reset();
+      setBusyStyle(false);
       return overlay.setup(startGame);
   }
 }
 
 function chooseTarget(target: PlayerId): void {
-  if (!session) return;
+  if (!session || director.busy) return;
 
   if (pending.kind === "attack") {
     const actor = session.actor;
@@ -176,7 +250,7 @@ function chooseTarget(target: PlayerId): void {
 }
 
 function clickCard(id: string): void {
-  if (!session) return;
+  if (!session || director.busy) return;
 
   const actor = session.actor;
   if (!actor) return;
@@ -212,15 +286,17 @@ function findInHand(actor: PlayerId, id: string): Card | null {
 }
 
 function dispatch(action: Parameters<Session["dispatch"]>[0]): void {
-  if (!session) return;
+  if (!session || director.busy) return;
+
   pending = { kind: "none" };
   session.dispatch(action);
+  runDirector();
 }
 
 // --- ponteiro ---------------------------------------------------------------
 
 canvas.addEventListener("pointermove", (event) => {
-  if (!picker) return;
+  if (!picker || director.busy) return;
 
   const hit = picker.pick(event.clientX, event.clientY);
   const mesh = hit instanceof THREE.Mesh ? hit : null;
@@ -259,7 +335,11 @@ const clock = new THREE.Clock();
 
 function renderLoop(): void {
   requestAnimationFrame(renderLoop);
-  tweens.advance(clock.getDelta());
+
+  const delta = clock.getDelta();
+  tweens.advance(delta);
+  director.advance(delta);
+
   scene.renderer.render(scene.scene, scene.camera);
 }
 

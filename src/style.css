@@ -189,3 +189,42 @@ input[type="number"] {
 .spade.missing { background: rgba(244, 236, 216, .28); color: rgba(26, 26, 36, .55); }
 
 .hint { font-size: 12px; opacity: .6; }
+
+/* --- aviso central -------------------------------------------------------- */
+
+#banner {
+  position: fixed;
+  top: 22%;
+  left: 50%;
+  transform: translate(-50%, -.5rem);
+  padding: .8rem 1.6rem;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  font-size: 17px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+  z-index: 5;
+}
+
+#banner.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+#banner.bluff { border-color: var(--red); color: var(--red); }
+#banner.truth { border-color: var(--gold); color: var(--gold); }
+
+/* Durante a animacao a entrada fica travada. Sem este aviso visual o clique
+   ignorado parece o jogo ter travado. */
+
+#hud.busy button,
+#hud.busy .opponent.targetable {
+  opacity: .35;
+  cursor: default;
+  pointer-events: none;
+}
+
+#hud.busy #prompt { opacity: .5; }
