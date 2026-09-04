@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   CARD_HEIGHT,
   CARD_WIDTH,
+  HAND_TILT,
+  LOCAL_HAND_SCALE,
+  handRestHeight,
   DECK_POSITION,
   DISCARD_POSITION,
   distanceBetween,
@@ -134,5 +137,37 @@ describe("legibilidade do leque", () => {
       // O indice ocupa o canto esquerdo: a carta seguinte nao pode cobri-lo.
       expect(gap).toBeGreaterThan(CARD_WIDTH * 0.4);
     }
+  });
+});
+
+describe("handRestHeight", () => {
+  /** Ponto mais baixo da carta depois de inclinada em torno do centro. */
+  const bottomEdge = (tilt: number, scale: number) =>
+    handRestHeight(tilt, scale) - ((CARD_HEIGHT * scale) / 2) * Math.sin(tilt);
+
+  it("mantem a carta inteira acima do feltro", () => {
+    expect(bottomEdge(HAND_TILT, LOCAL_HAND_SCALE)).toBeGreaterThan(0);
+  });
+
+  it("continua acima do feltro em qualquer inclinacao razoavel", () => {
+    for (const tilt of [0, 0.1, 0.3, 0.5, 0.8, 1.2]) {
+      for (const scale of [0.7, 0.9, 1]) {
+        expect(bottomEdge(tilt, scale), `tilt ${tilt}, escala ${scale}`)
+          .toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("levanta mais quando a inclinacao aumenta", () => {
+    expect(handRestHeight(0.6)).toBeGreaterThan(handRestHeight(0.3));
+    expect(handRestHeight(0.3)).toBeGreaterThan(handRestHeight(0));
+  });
+
+  it("levanta mais quando a carta e maior", () => {
+    expect(handRestHeight(HAND_TILT, 1)).toBeGreaterThan(handRestHeight(HAND_TILT, 0.6));
+  });
+
+  it("nunca deixa a carta coplanar ao feltro, nem sem inclinacao", () => {
+    expect(handRestHeight(0)).toBeGreaterThan(0);
   });
 });

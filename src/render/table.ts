@@ -6,7 +6,10 @@ import {
   CARD_HEIGHT,
   DECK_POSITION,
   DISCARD_POSITION,
+  HAND_TILT,
+  LOCAL_HAND_SCALE,
   fanLayout,
+  handRestHeight,
   seatPositions,
   stackHeight,
   type Seat,
@@ -20,7 +23,6 @@ import {
  */
 
 const OPPONENT_FAN_SCALE = 0.42;
-const LOCAL_HAND_SCALE = 0.9;
 /** Puxa a mao local para dentro da mesa: no assento cru ela sai da tela. */
 const LOCAL_HAND_PULL = 0.88;
 const STACK_DEPTH = 6;
@@ -70,10 +72,10 @@ function buildHand(hand: readonly Card[], seat: Seat): THREE.Mesh[] {
     const mesh = createCardMesh(card);
     mesh.position.set(
       seat.position.x + slot.position.x,
-      0.02 + slot.position.z * 4,
+      handRestHeight() + slot.position.z * 4,
       seat.position.z * LOCAL_HAND_PULL + slot.position.y * 0.6,
     );
-    mesh.rotation.set(-Math.PI / 2 + 0.3, 0, slot.tilt);
+    mesh.rotation.set(-Math.PI / 2 + HAND_TILT, 0, slot.tilt);
     mesh.scale.setScalar(LOCAL_HAND_SCALE);
 
     return mesh;

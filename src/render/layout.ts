@@ -89,6 +89,27 @@ export function fanLayout(count: number): CardSlot[] {
   });
 }
 
+/** Inclinacao da mao local: aponta a face para quem joga. */
+export const HAND_TILT = 0.3;
+export const LOCAL_HAND_SCALE = 0.9;
+
+/** Folga minima sobre o feltro, para a carta nunca ficar coplanar com ele. */
+const FELT_CLEARANCE = 0.03;
+
+/**
+ * Altura em que a mao repousa.
+ *
+ * A carta gira em torno do proprio centro, entao inclina-la afunda a metade
+ * de baixo. Sem levantar por essa mesma medida, o plano do feltro corta a
+ * carta ao meio — e o corte, sendo reto, passa facil por borda da carta.
+ */
+export function handRestHeight(
+  tilt = HAND_TILT,
+  scale = LOCAL_HAND_SCALE,
+): number {
+  return (CARD_HEIGHT * scale) / 2 * Math.sin(tilt) + FELT_CLEARANCE;
+}
+
 export const DECK_POSITION: Vec3 = { x: -1.4, y: 0, z: 0 };
 export const DISCARD_POSITION: Vec3 = { x: 1.4, y: 0, z: 0 };
 

@@ -4,6 +4,7 @@ import { applyAction } from "./game/reducer";
 import { seedRng } from "./game/rng";
 import { playerToAct, setupGame, type GameState } from "./game/state";
 import { viewFor } from "./game/view";
+import { handRestHeight } from "./render/layout";
 import { CardPicker } from "./render/picking";
 import { createTableScene, handleResize } from "./render/scene";
 import { buildTable } from "./render/table";
@@ -77,7 +78,7 @@ canvas.addEventListener("pointermove", (event) => {
 
 function liftCard(mesh: THREE.Mesh, amount: number): void {
   const from = mesh.position.y;
-  const to = 0.02 + amount;
+  const to = handRestHeight() + amount;
 
   tweens.add({
     duration: 0.14,
