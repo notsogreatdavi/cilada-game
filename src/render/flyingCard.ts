@@ -21,6 +21,8 @@ export interface FlightOptions {
   arc?: number;
   /** Gira meia volta no caminho: usado para virar a carta. */
   flip?: boolean;
+  /** Voltas no proprio plano. Da leitura ao movimento de uma carta jogada. */
+  spin?: number;
   scale?: number;
   onDone?: () => void;
 }
@@ -44,6 +46,7 @@ export class CardFlights {
 
     const arc = options.arc ?? DEFAULT_ARC;
     const flip = options.flip ?? false;
+    const spin = options.spin ?? 0;
 
     this.tweens.add({
       duration: options.duration ?? DEFAULT_DURATION,
@@ -57,6 +60,7 @@ export class CardFlights {
         mesh.position.y = lerp(options.from.y, options.to.y, t) + lift;
 
         if (flip) mesh.rotation.y = t * Math.PI;
+        if (spin) mesh.rotation.z = t * spin * Math.PI * 2;
       },
       onComplete: () => {
         this.dispose(mesh);

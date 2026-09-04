@@ -21,6 +21,13 @@ import type { Banner } from "./banner";
 
 const CENTRE: Vec3 = { x: 0, y: 0.05, z: 0 };
 
+/** Folga apos o voo, para a carta assentar antes do proximo evento. */
+const SETTLE = 0.12;
+
+const DISCARD_FLIGHT = 0.5;
+const DRAW_FLIGHT = 0.4;
+const CROSS_FLIGHT = 0.5;
+
 export interface PresenterDeps {
   flights: CardFlights;
   banner: Banner;
@@ -44,8 +51,12 @@ export class Presenter {
           from: this.seatOf(event.player),
           to: above(DISCARD_POSITION),
           card: event.card,
+          duration: DISCARD_FLIGHT,
+          arc: 1.3,
+          spin: 0.5,
         });
-        return 0.35;
+        // Reservar menos que a duracao cortaria o voo pela metade.
+        return DISCARD_FLIGHT + SETTLE;
 
       case "attacked":
         this.deps.audio.play("card");
@@ -70,8 +81,9 @@ export class Presenter {
           from: this.seatOf(event.player),
           to: above(CENTRE),
           card: null,
+          duration: CROSS_FLIGHT,
         });
-        return 0.7;
+        return CROSS_FLIGHT + 0.3;
 
       case "stole":
         this.deps.audio.play("card");
@@ -79,8 +91,9 @@ export class Presenter {
           from: this.seatOf(event.target),
           to: this.seatOf(event.thief),
           card: event.card,
+          duration: CROSS_FLIGHT,
         });
-        return 0.5;
+        return CROSS_FLIGHT + SETTLE;
 
       case "traded":
         this.deps.audio.play("card");
@@ -88,13 +101,15 @@ export class Presenter {
           from: this.seatOf(event.initiator),
           to: this.seatOf(event.target),
           card: event.given,
+          duration: CROSS_FLIGHT,
         });
         this.deps.flights.fly({
           from: this.seatOf(event.target),
           to: this.seatOf(event.initiator),
           card: event.received,
+          duration: CROSS_FLIGHT,
         });
-        return 0.55;
+        return CROSS_FLIGHT + SETTLE;
 
       case "chipLost":
         this.deps.audio.play("chip");
@@ -129,9 +144,10 @@ export class Presenter {
       to: this.seatOf(player),
       card: null,
       arc: 0.6,
+      duration: DRAW_FLIGHT,
     });
 
-    return 0.3;
+    return DRAW_FLIGHT + SETTLE;
   }
 
   /** O clima da partida: a carta sobe, gira e mostra quem estava mentindo. */
