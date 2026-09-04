@@ -184,7 +184,7 @@ function defend(state: GameState, defender: PlayerId, heart: Card): Result {
     declared,
   );
 
-  return endAction({ ...spent, discard: [...spent.discard, heart] }, attacker, [
+  return endAction({ ...spent, burned: [...spent.burned, heart] }, attacker, [
     { type: "defended", player: defender, card: heart },
   ]);
 }
@@ -305,11 +305,12 @@ function drawCard(state: GameState): [Card, GameState, GameEvent[]] {
 }
 
 function reshuffle(state: GameState): GameState {
-  if (state.discard.length === 0) {
+  const recovered = [...state.discard, ...state.burned];
+  if (recovered.length === 0) {
     throw new Error("reshuffle: descarte vazio");
   }
-  const [deck, rng] = shuffle(state.discard, state.rng);
-  return { ...state, deck, discard: [], rng };
+  const [deck, rng] = shuffle(recovered, state.rng);
+  return { ...state, deck, discard: [], burned: [], rng };
 }
 
 // --- helpers ----------------------------------------------------------------

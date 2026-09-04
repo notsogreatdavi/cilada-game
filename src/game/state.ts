@@ -34,6 +34,12 @@ export interface GameState {
   phase: Phase;
   deck: Card[];
   discard: Card[];
+  /**
+   * Cartas gastas viradas para baixo — hoje so a copas usada em defesa.
+   * Ficam fora do descarte publico para que ninguem descubra qual foi,
+   * mas voltam ao monte no reembaralhamento: seguem no jogo.
+   */
+  burned: Card[];
   rng: Rng;
 }
 
@@ -60,6 +66,7 @@ export function setupGame(names: readonly string[], seed: number): GameState {
     phase: { kind: "draw" },
     deck: deck.slice(names.length * HAND_SIZE),
     discard: [],
+    burned: [],
     rng,
   };
 }

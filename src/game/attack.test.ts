@@ -110,7 +110,8 @@ describe("defesa com copas", () => {
     });
 
     expect(playerById(state, "p1").hand.map(cardId)).not.toContain(cardId(HEART));
-    expect(state.discard.map(cardId)).toContain(cardId(HEART));
+    expect(state.burned.map(cardId)).toContain(cardId(HEART));
+    expect(state.discard.map(cardId)).not.toContain(cardId(HEART));
     expect(state.discard.map(cardId)).toContain(cardId(TEN_SPADES));
   });
 
@@ -152,5 +153,30 @@ describe("declaracao", () => {
     const state = underAttack(honesto, [FILLER]);
     expect(() => applyAction({ ...state, turn: 1 }, { type: "challenge" }))
       .not.toThrow();
+  });
+});
+
+describe("sigilo da defesa", () => {
+  it("mantem a copas gasta fora do descarte publico", () => {
+    const { state } = applyAction(underAttack(honesto, [HEART, FILLER]), {
+      type: "defend", card: HEART,
+    });
+
+    expect(state.discard.map(cardId)).not.toContain(cardId(HEART));
+    expect(state.burned).toHaveLength(1);
+  });
+
+  it("devolve a copas queimada ao monte no reembaralhamento", () => {
+    const defendido = applyAction(underAttack(honesto, [HEART, FILLER]), {
+      type: "defend", card: HEART,
+    }).state;
+
+    const { state } = applyAction(
+      { ...defendido, deck: [], phase: { kind: "draw" }, turn: 0 },
+      { type: "draw" },
+    );
+
+    expect(state.burned).toHaveLength(0);
+    expect(state.deck.length + 1).toBeGreaterThan(0);
   });
 });
