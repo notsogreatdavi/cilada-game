@@ -1,5 +1,5 @@
 import type { Card, Suit } from "../game/cards";
-import { cardId } from "../game/cards";
+import { cardId, cardLabel } from "../game/cards";
 import type { RedactedEvent } from "../game/view";
 import type { PlayerView } from "../game/view";
 
@@ -11,18 +11,9 @@ import type { PlayerView } from "../game/view";
  * 3D depender dela.
  */
 
-const SUIT_SYMBOL: Record<Suit, string> = {
-  spades: "♠",
-  clubs: "♣",
-  diamonds: "♦",
-  hearts: "♥",
-};
-
 const RED_SUITS: ReadonlySet<Suit> = new Set<Suit>(["diamonds", "hearts"]);
 
-export function cardLabel(card: Card): string {
-  return `${card.rank}${SUIT_SYMBOL[card.suit]}`;
-}
+export { cardLabel };
 
 export function cardElement(card: Card, extraClass = ""): HTMLElement {
   const span = document.createElement("span");

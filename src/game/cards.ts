@@ -27,6 +27,18 @@ export function cardId(card: Card): CardId {
   return `${card.rank}${SUIT_LETTER[card.suit]}`;
 }
 
+const SUIT_SYMBOL: Record<Suit, string> = {
+  spades: "♠",
+  clubs: "♣",
+  diamonds: "♦",
+  hearts: "♥",
+};
+
+/** Legivel para humanos: "10♠". Para comparacao use `cardId`. */
+export function cardLabel(card: Card): string {
+  return `${card.rank}${SUIT_SYMBOL[card.suit]}`;
+}
+
 export function sameCard(a: Card, b: Card): boolean {
   return a.suit === b.suit && a.rank === b.rank;
 }
