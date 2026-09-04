@@ -6,7 +6,7 @@
 
 body {
   overflow: hidden;
-  background: #2e3440;
+  background: #26543f;
 }
 
 #table {
@@ -15,16 +15,21 @@ body {
   height: 100vh;
 }
 
-/* Atalho para a interface jogavel enquanto a cena 3D esta vazia. */
-#to-harness {
+#links {
   position: fixed;
   top: 1rem;
   right: 1rem;
-  color: #88c0d0;
-  font: 14px ui-monospace, Menlo, monospace;
-  text-decoration: none;
-  border: 1px solid #4c566a;
-  padding: .4rem .7rem;
+  display: flex;
+  gap: .5rem;
+  font: 13px ui-monospace, Menlo, monospace;
 }
 
-#to-harness:hover { border-color: #88c0d0; }
+#links a {
+  color: #f4ecd8;
+  text-decoration: none;
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid rgba(244, 236, 216, .3);
+  padding: .35rem .7rem;
+}
+
+#links a:hover { border-color: #e8b84b; color: #e8b84b; }

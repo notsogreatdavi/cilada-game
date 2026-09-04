@@ -1,8 +1,7 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  // Ate a etapa 3, o que ha para ver e o harness — nao a cena vazia.
-  server: { open: "/harness.html" },
+  server: { open: true },
   build: {
     rollupOptions: {
       input: {
