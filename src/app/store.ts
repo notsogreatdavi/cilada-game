@@ -37,11 +37,14 @@ export class Session {
   private holder: PlayerId | null = null;
   private log: RedactedEvent[] = [];
 
+  /** Eventos ainda nao apresentados. Quem define o ritmo e a camada de cima. */
+  private queue: RedactedEvent[] = [];
+
   constructor(options: SessionOptions) {
     this.state = setupGame(options.names, options.seed);
     this.rng = seedRng(options.seed + 1000);
     this.automatic = new Set(options.automatic);
-    this.resolveAutomatic();
+    this.syncHolder();
   }
 
   subscribe(listener: Listener): () => void {
@@ -105,8 +108,44 @@ export class Session {
     if (!actor) throw new Error("dispatch: a partida acabou");
 
     this.apply(action);
-    this.resolveAutomatic();
+    this.syncHolder();
     this.notify();
+  }
+
+  /**
+   * Resolve UMA jogada automatica. Devolve false quando nao ha nenhuma
+   * pendente — a vez e de um humano, ou a partida acabou.
+   *
+   * Uma por chamada e nao todas de uma vez: e o que permite a camada de
+   * apresentacao dar pausa entre elas em vez de o jogador ver tres turnos
+   * resolverem num piscar.
+   */
+  step(): boolean {
+    if (this.finished) return false;
+
+    const actor = this.actor;
+    if (!actor || !this.automatic.has(actor)) return false;
+
+    const [action, rng] = chooseRandomAction(this.state, actor, this.rng);
+    this.rng = rng;
+    this.apply(action);
+    this.syncHolder();
+    this.notify();
+
+    return true;
+  }
+
+  /** True quando ainda ha jogada automatica a resolver. */
+  get hasPendingStep(): boolean {
+    const actor = this.actor;
+    return !this.finished && actor !== null && this.automatic.has(actor);
+  }
+
+  /** Retira da fila os eventos ainda nao apresentados. */
+  takeEvents(): RedactedEvent[] {
+    const pending = this.queue;
+    this.queue = [];
+    return pending;
   }
 
   private apply(action: Action): void {
@@ -116,18 +155,8 @@ export class Session {
     this.record(result.events);
   }
 
-  /** Resolve assentos automaticos ate a vez voltar a um humano. */
-  private resolveAutomatic(): void {
-    while (!this.finished) {
-      const actor = this.actor;
-      if (!actor || !this.automatic.has(actor)) break;
-
-      const [action, rng] = chooseRandomAction(this.state, actor, this.rng);
-      this.rng = rng;
-      this.apply(action);
-    }
-
-    // Um unico humano nunca precisa passar o dispositivo.
+  /** Um unico humano nunca precisa passar o dispositivo. */
+  private syncHolder(): void {
     if (!this.sharedScreen) this.holder = this.actor;
   }
 
@@ -136,7 +165,9 @@ export class Session {
    * Sem isso a carta comprada por um jogador apareceria para a mesa toda.
    */
   private record(events: readonly GameEvent[]): void {
-    this.log = [...this.log, ...redactEvents(events, SPECTATOR)];
+    const redacted = redactEvents(events, SPECTATOR);
+    this.log = [...this.log, ...redacted];
+    this.queue = [...this.queue, ...redacted];
   }
 
   private notify(): void {

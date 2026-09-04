@@ -87,7 +87,7 @@ describe("sigilo entre turnos", () => {
 
   it("nao pede depois do fim da partida", () => {
     const session = new Session(HUMANS);
-    while (!session.finished) {
+    for (let i = 0; i < 500 && !session.finished; i++) {
       const actor = session.actor;
       if (!actor) break;
       session.takeDevice();
@@ -101,33 +101,99 @@ describe("sigilo entre turnos", () => {
 });
 
 describe("assentos automaticos", () => {
-  it("resolvem sozinhos ate a vez voltar ao humano", () => {
+  /** Drena as jogadas automaticas, como o director faz com pausa. */
+  function drain(session: Session, limit = 200): number {
+    let steps = 0;
+    while (session.step() && steps < limit) steps++;
+    return steps;
+  }
+
+  it("step resolve uma jogada por chamada", () => {
+    const session = soloVsBots();
+    session.dispatch({ type: "draw" });
+    session.dispatch(legalActions(session.currentState, "p0")[0]!);
+
+    const antes = session.currentState;
+    expect(session.step()).toBe(true);
+    expect(session.currentState).not.toBe(antes);
+  });
+
+  it("step devolve false quando a vez e do humano", () => {
+    const session = soloVsBots();
+    expect(session.actor).toBe("p0");
+    expect(session.step()).toBe(false);
+    expect(session.hasPendingStep).toBe(false);
+  });
+
+  it("aponta jogada pendente enquanto a vez for de um bot", () => {
     const session = soloVsBots();
     session.dispatch({ type: "draw" });
 
-    while (!session.finished && session.actor !== "p0") {
-      // Se um automatico travasse, a vez nunca voltaria e o teste penduraria.
-      session.dispatch(legalActions(session.currentState, session.actor!)[0]!);
+    while (session.actor === "p0" && !session.finished) {
+      session.dispatch(legalActions(session.currentState, "p0")[0]!);
     }
 
-    expect(session.finished || session.actor === "p0").toBe(true);
+    if (!session.finished) {
+      expect(session.hasPendingStep).toBe(true);
+      drain(session);
+      expect(session.hasPendingStep).toBe(false);
+    }
   });
 
-  it("nunca deixam a vez parada num bot", () => {
-    const session = soloVsBots();
-    expect(session.actor === null || !session.isAutomatic(session.actor)).toBe(true);
-  });
-
-  it("levam a partida ao fim jogando so o humano", () => {
+  it("levam a partida ao fim alternando humano e steps", () => {
     const session = soloVsBots();
 
     for (let i = 0; i < 500 && !session.finished; i++) {
+      drain(session);
+      if (session.finished) break;
+
       const actor = session.actor;
       if (!actor) break;
       session.dispatch(legalActions(session.currentState, actor)[0]!);
     }
 
     expect(session.finished).toBe(true);
+  });
+
+  it("step nao faz nada depois do fim", () => {
+    const session = soloVsBots();
+    for (let i = 0; i < 500 && !session.finished; i++) {
+      drain(session);
+      if (session.finished) break;
+      session.dispatch(legalActions(session.currentState, session.actor!)[0]!);
+    }
+
+    expect(session.step()).toBe(false);
+  });
+});
+
+describe("fila de eventos", () => {
+  it("entrega e esvazia", () => {
+    const session = soloVsBots();
+    session.dispatch({ type: "draw" });
+
+    const primeira = session.takeEvents();
+    expect(primeira.length).toBeGreaterThan(0);
+    expect(session.takeEvents()).toEqual([]);
+  });
+
+  it("separa os eventos de cada step", () => {
+    const session = soloVsBots();
+    session.dispatch({ type: "draw" });
+    session.dispatch(legalActions(session.currentState, "p0")[0]!);
+    session.takeEvents();
+
+    if (session.step()) {
+      expect(session.takeEvents().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("mantem o log completo mesmo depois de esvaziar a fila", () => {
+    const session = soloVsBots();
+    session.dispatch({ type: "draw" });
+    session.takeEvents();
+
+    expect(session.events.length).toBeGreaterThan(0);
   });
 });
 
@@ -137,6 +203,9 @@ describe("log", () => {
 
     // Alguns turnos completos, para os automaticos terem comprado.
     for (let i = 0; i < 12 && !session.finished; i++) {
+      while (session.step()) { /* resolve os bots */ }
+      if (session.finished) break;
+
       const actor = session.actor;
       if (!actor) break;
       session.dispatch(legalActions(session.currentState, actor)[0]!);
