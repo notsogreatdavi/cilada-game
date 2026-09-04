@@ -1,4 +1,5 @@
-/* Cena 3D embaixo, interface 2D em cima — no mesmo tema das cartas. */
+/* Interface na mesma gramatica visual das cartas: pixel, canto em degrau,
+   sombra solida. Nada de desfoque — desfoque nao existe em pixel art. */
 
 :root {
   --felt: #2f6b4f;
@@ -9,8 +10,12 @@
   --blue: #2b4c9b;
   --gold: #e8b84b;
 
-  --panel: rgba(26, 26, 36, .82);
-  --panel-line: rgba(244, 236, 216, .28);
+  --panel: #232330;
+  --panel-light: #3a3a4a;
+  --panel-dark: #12121a;
+
+  /* Degrau do canto, no mesmo espirito do corte das cartas. */
+  --step: 6px;
 }
 
 * { box-sizing: border-box; }
@@ -20,7 +25,8 @@ body {
   overflow: hidden;
   background: var(--felt-shadow);
   color: var(--paper);
-  font: 14px/1.45 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace;
+  -webkit-font-smoothing: none;
 }
 
 #table {
@@ -43,51 +49,74 @@ body {
 
 #hud > * { pointer-events: auto; }
 
-/* --- painel: canto em degrau, como a carta ------------------------------- */
+/* --- imagens de pixel ----------------------------------------------------- */
 
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
-  padding: .6rem .8rem;
+.pixel-text,
+.chip-sprite {
+  image-rendering: pixelated;
+  display: block;
+}
+
+.pixel-line { display: flex; align-items: center; gap: .3rem; }
+
+/* --- painel: canto em degrau, borda dupla, sombra solida ------------------ */
+
+.panel,
+.opponent,
+.screen,
+#log,
+#prompt {
+  position: relative;
+  background-color: var(--panel);
+  background-image: var(--felt-texture);
+  background-blend-mode: overlay;
+  border: none;
+  padding: .7rem .9rem;
+
+  clip-path: polygon(
+    var(--step) 0, calc(100% - var(--step)) 0,
+    100% var(--step), 100% calc(100% - var(--step)),
+    calc(100% - var(--step)) 100%, var(--step) 100%,
+    0 calc(100% - var(--step)), 0 var(--step)
+  );
+
+  box-shadow:
+    inset 2px 2px 0 var(--panel-light),
+    inset -2px -2px 0 var(--panel-dark);
 }
 
 /* --- topo: oponentes ------------------------------------------------------ */
 
 #opponents {
   display: flex;
-  gap: .6rem;
+  gap: .7rem;
   justify-content: center;
   background: none;
-  border: none;
+  box-shadow: none;
+  clip-path: none;
   padding: 0;
 }
 
 .opponent {
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
-  padding: .5rem .8rem;
-  min-width: 8.5rem;
-  text-align: center;
+  min-width: 9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3rem;
 }
 
-.opponent .name { color: var(--paper); }
-.opponent .meta { font-size: 12px; opacity: .7; }
-.opponent .chips { color: var(--gold); letter-spacing: .15em; }
-
+.opponent .chips { display: flex; gap: .2rem; }
 .opponent.out { opacity: .35; }
 
 .opponent.targetable {
   cursor: pointer;
-  border-color: var(--gold);
-  animation: pulse 1.4s ease-in-out infinite;
+  box-shadow:
+    inset 2px 2px 0 var(--gold),
+    inset -2px -2px 0 #8a6a1f;
 }
-.opponent.targetable:hover { background: rgba(232, 184, 75, .25); }
+.opponent.targetable:hover { background-color: #33333f; }
 
-@keyframes pulse {
-  50% { border-color: rgba(232, 184, 75, .35); }
-}
-
-/* --- rodape: voce e as acoes ---------------------------------------------- */
+/* --- rodape --------------------------------------------------------------- */
 
 #bottom {
   display: flex;
@@ -95,48 +124,95 @@ body {
   align-items: flex-end;
   justify-content: space-between;
   background: none;
-  border: none;
+  box-shadow: none;
+  clip-path: none;
   padding: 0;
 }
 
-#you { min-width: 11rem; }
-#you .menu { margin-top: .5rem; }
-#you .menu button { margin: 0; font-size: 12px; padding: .25rem .6rem; }
-#you .chips { color: var(--gold); font-size: 18px; letter-spacing: .2em; }
+#you {
+  min-width: 12rem;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+#you .chips { display: flex; gap: .25rem; }
 
 #actions { flex: 1; text-align: center; }
-#prompt { margin-bottom: .5rem; min-height: 1.4em; }
-#prompt .highlight { color: var(--gold); }
+
+#prompt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  min-height: 2.2rem;
+  margin-bottom: .6rem;
+  flex-wrap: wrap;
+}
+
+/* --- botao: placa que afunda ao ser pressionada --------------------------- */
 
 button {
   font: inherit;
   color: var(--paper);
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
-  padding: .45rem .9rem;
+  background-color: var(--panel);
+  background-image: var(--felt-texture);
+  background-blend-mode: overlay;
+  border: none;
+  padding: .5rem .9rem;
   margin: 0 .25rem;
   cursor: pointer;
+  position: relative;
+
+  clip-path: polygon(
+    4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px),
+    calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px
+  );
+
+  box-shadow:
+    inset 2px 2px 0 var(--panel-light),
+    inset -2px -2px 0 var(--panel-dark);
 }
-button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+
+button:hover:not(:disabled) { background-color: #33333f; }
+
+/* Afunda em vez de so mudar de cor: sombra invertida da o toque fisico. */
+button:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow:
+    inset 2px 2px 0 var(--panel-dark),
+    inset -2px -2px 0 var(--panel-light);
+}
+
 button:disabled { opacity: .3; cursor: not-allowed; }
-button.primary { border-color: var(--gold); color: var(--gold); }
-button.danger { border-color: var(--red); color: var(--red); }
+
+button.primary {
+  box-shadow:
+    inset 2px 2px 0 var(--gold),
+    inset -2px -2px 0 #8a6a1f;
+}
+
+button.danger {
+  box-shadow:
+    inset 2px 2px 0 var(--red),
+    inset -2px -2px 0 #7a1f2b;
+}
 
 /* --- log ------------------------------------------------------------------ */
 
 #log {
-  width: 18rem;
+  width: 19rem;
   height: 13rem;
-  overflow-y: auto;
-  font-size: 12px;
-  line-height: 1.5;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: .6rem .7rem;
 }
-#log div { padding: .05rem 0; opacity: .85; }
-#log .turn { opacity: .5; }
-#log .bluff { color: var(--gold); }
-#log .over { color: var(--gold); font-weight: bold; }
 
-/* --- telas cheias: setup, passe o dispositivo, fim ------------------------ */
+#log .pixel-text { opacity: .85; }
+#log .turn .pixel-text { opacity: .5; }
+
+/* --- telas cheias --------------------------------------------------------- */
 
 #overlay {
   position: fixed;
@@ -144,81 +220,97 @@ button.danger { border-color: var(--red); color: var(--red); }
   display: none;
   align-items: center;
   justify-content: center;
-  background: rgba(26, 26, 36, .9);
+  background: rgba(18, 18, 26, .88);
   z-index: 10;
 }
 #overlay.open { display: flex; }
 
 .screen {
-  background: var(--felt-shadow);
-  border: 1px solid var(--panel-line);
+  min-width: 24rem;
   padding: 2rem;
-  min-width: 22rem;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .6rem;
 }
 
-.screen h1 { color: var(--gold); font-size: 1.1rem; margin: 0 0 .35rem; }
-.screen p { opacity: .7; margin: 0 0 1.2rem; }
-.screen label { display: block; margin-bottom: .6rem; }
+.screen label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  width: 100%;
+  max-width: 17rem;
+}
 
-input[type="number"] {
+input[type="number"],
+select {
   font: inherit;
   color: var(--paper);
   background: var(--ink);
-  border: 1px solid var(--panel-line);
-  padding: .3rem;
-  width: 5rem;
-  margin-left: .5rem;
+  border: none;
+  box-shadow: inset 2px 2px 0 var(--panel-dark), inset -2px -2px 0 var(--panel-light);
+  padding: .35rem;
+  width: 7rem;
 }
 
 /* --- painel de declaracao de ataque --------------------------------------- */
 
-#spades { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: 1rem 0; }
+#spades { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: .6rem 0; }
 
 .spade {
   background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--ink);
-  padding: .4rem .6rem;
+  padding: .4rem .5rem;
   min-width: 3rem;
   cursor: pointer;
-  font-weight: bold;
-}
-.spade:hover { outline: 2px solid var(--gold); }
-/* Apagada = voce nao tem essa carta. Continua clicavel: e o blefe. */
-.spade.missing { background: rgba(244, 236, 216, .28); color: rgba(26, 26, 36, .55); }
+  display: flex;
+  justify-content: center;
 
-.hint { font-size: 12px; opacity: .6; }
+  clip-path: polygon(
+    3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px),
+    calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px
+  );
+
+  box-shadow: inset 2px 2px 0 #fffaf0, inset -2px -2px 0 var(--cardEdge, #c9bfa4);
+}
+
+.spade:hover { box-shadow: inset 2px 2px 0 var(--gold), inset -2px -2px 0 #8a6a1f; }
+/* Apagada = voce nao tem essa carta. Continua clicavel: e o blefe. */
+.spade.missing { background: #b8b0a0; }
 
 /* --- aviso central -------------------------------------------------------- */
 
 #banner {
   position: fixed;
-  top: 22%;
+  top: 20%;
   left: 50%;
-  transform: translate(-50%, -.5rem);
-  padding: .8rem 1.6rem;
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
-  font-size: 17px;
-  letter-spacing: .04em;
+  transform: translate(-50%, -.4rem);
+  padding: .9rem 1.6rem;
+  background-color: var(--panel);
+  background-image: var(--felt-texture);
+  background-blend-mode: overlay;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .18s ease, transform .18s ease;
+  transition: opacity .16s steps(3), transform .16s steps(3);
   z-index: 5;
+
+  clip-path: polygon(
+    var(--step) 0, calc(100% - var(--step)) 0,
+    100% var(--step), 100% calc(100% - var(--step)),
+    calc(100% - var(--step)) 100%, var(--step) 100%,
+    0 calc(100% - var(--step)), 0 var(--step)
+  );
+
+  box-shadow: inset 2px 2px 0 var(--panel-light), inset -2px -2px 0 var(--panel-dark);
 }
 
-#banner.visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
+#banner.visible { opacity: 1; transform: translate(-50%, 0); }
+#banner.bluff { box-shadow: inset 2px 2px 0 var(--red), inset -2px -2px 0 #7a1f2b; }
+#banner.truth { box-shadow: inset 2px 2px 0 var(--gold), inset -2px -2px 0 #8a6a1f; }
 
-#banner.bluff { border-color: var(--red); color: var(--red); }
-#banner.truth { border-color: var(--gold); color: var(--gold); }
-
-/* Durante a animacao a entrada fica travada. Sem este aviso visual o clique
-   ignorado parece o jogo ter travado. */
+/* --- entrada travada durante a animacao ----------------------------------- */
 
 #hud.busy button,
 #hud.busy .opponent.targetable {
@@ -228,12 +320,3 @@ input[type="number"] {
 }
 
 #hud.busy #prompt { opacity: .5; }
-
-select {
-  font: inherit;
-  color: var(--paper);
-  background: var(--ink);
-  border: 1px solid var(--panel-line);
-  padding: .3rem;
-  margin-left: .5rem;
-}
