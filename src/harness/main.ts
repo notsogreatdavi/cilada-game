@@ -13,6 +13,7 @@ import {
   type PlayerId,
 } from "../game/state";
 import { redactEvents, viewFor } from "../game/view";
+import { seatBias, simulateBatch, type BatchResult } from "./simulate";
 import {
   accumulate,
   bluffRate,
@@ -498,7 +499,102 @@ function numberInput(id: string, fallback: number): number {
 }
 
 function renderSimulator(): void {
-  app!.replaceChildren(paragraph("simulador em lote chega no proximo commit"));
+  const screen = document.createElement("div");
+
+  const header = section("");
+  header.innerHTML = "<h1>simulador em lote</h1>";
+  header.append(button("voltar", renderSetup));
+  screen.append(header);
+
+  const aviso = document.createElement("div");
+  aviso.className = "banner";
+  aviso.textContent =
+    "Os jogadores sao aleatorios: blefam por acidente e desafiam por acidente. " +
+    "Confie nestes numeros para duracao e equilibrio entre assentos. NAO confie " +
+    "neles para dizer se a defesa esta forte demais — para isso e preciso jogar.";
+  screen.append(aviso);
+
+  const form = section("");
+  form.innerHTML = `
+    <div class="row">
+      <label>jogadores <input type="number" id="simPlayers" min="3" max="6" value="4" /></label>
+      <label>partidas <input type="number" id="simMatches" min="1" max="20000" value="1000" /></label>
+      <label>seed <input type="number" id="simSeed" value="1" /></label>
+    </div>`;
+
+  const output = document.createElement("div");
+
+  form.append(
+    button("rodar", () => {
+      const players = numberInput("simPlayers", 4);
+      const matches = numberInput("simMatches", 1000);
+      const started = performance.now();
+      const result = simulateBatch(players, matches, numberInput("simSeed", 1));
+      const elapsed = Math.round(performance.now() - started);
+
+      output.replaceChildren(renderBatch(result, players, elapsed));
+    }, "primary"),
+  );
+
+  screen.append(form, output);
+  app!.replaceChildren(screen);
+}
+
+function renderBatch(
+  result: BatchResult,
+  players: number,
+  elapsed: number,
+): HTMLElement {
+  const box = section(`resultado — ${result.matches} partidas em ${elapsed}ms`);
+  const finished = result.matches - result.unfinished;
+  const totals = result.totals;
+
+  const rows: Array<[string, string]> = [
+    ["partidas terminadas", `${finished} de ${result.matches}`],
+    ["turnos por partida", `${result.averageTurns.toFixed(1)} (de ${result.minTurns} a ${result.maxTurns})`],
+    ["desvio entre assentos", percent(seatBias(result, players))],
+    ["ataques por partida", perMatch(totals.attacks, finished)],
+    ["blefes por partida", perMatch(totals.bluffsAttempted, finished)],
+    ["defesas por partida", perMatch(totals.defenses, finished)],
+    ["roubos por partida", perMatch(totals.steals, finished)],
+    ["trocas por partida", perMatch(totals.trades, finished)],
+    ["reembaralhamentos", perMatch(totals.reshuffles, finished)],
+  ];
+
+  const table = document.createElement("table");
+  const body = document.createElement("tbody");
+  for (const [label, value] of rows) {
+    const row = document.createElement("tr");
+    row.innerHTML = `<th>${label}</th><td>${value}</td>`;
+    body.append(row);
+  }
+  table.append(body);
+  box.append(table);
+
+  const seats = document.createElement("p");
+  seats.className = "dim";
+  seats.textContent =
+    "vitorias por assento: " +
+    Array.from({ length: players }, (_, seat) => {
+      const wins = result.winsBySeat[`p${seat}`] ?? 0;
+      return `p${seat} ${percent(finished === 0 ? 0 : wins / finished)}`;
+    }).join(" · ");
+  box.append(seats);
+
+  if (result.unfinished > 0) {
+    const alerta = document.createElement("p");
+    alerta.className = "bad";
+    alerta.textContent =
+      `${result.unfinished} partidas nao terminaram no limite de acoes — ` +
+      "sinal de que alguma regra permite jogo infinito.";
+    box.append(alerta);
+  }
+
+  return box;
+}
+
+function perMatch(total: number, matches: number): string {
+  return matches === 0 ? "0" : (total / matches).toFixed(1);
 }
 
 renderSetup();
