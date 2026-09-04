@@ -1,35 +1,188 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* Cena 3D embaixo, interface 2D em cima — no mesmo tema das cartas. */
+
+:root {
+  --felt: #2f6b4f;
+  --felt-shadow: #26543f;
+  --paper: #f4ecd8;
+  --ink: #1a1a24;
+  --red: #d1344a;
+  --blue: #2b4c9b;
+  --gold: #e8b84b;
+
+  --panel: rgba(26, 26, 36, .82);
+  --panel-line: rgba(244, 236, 216, .28);
 }
 
+* { box-sizing: border-box; }
+
 body {
+  margin: 0;
   overflow: hidden;
-  background: #26543f;
+  background: var(--felt-shadow);
+  color: var(--paper);
+  font: 14px/1.45 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 #table {
+  position: fixed;
+  inset: 0;
   display: block;
   width: 100vw;
   height: 100vh;
 }
 
-#links {
+#hud {
   position: fixed;
-  top: 1rem;
-  right: 1rem;
+  inset: 0;
+  pointer-events: none;
   display: flex;
-  gap: .5rem;
-  font: 13px ui-monospace, Menlo, monospace;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem;
 }
 
-#links a {
-  color: #f4ecd8;
-  text-decoration: none;
-  background: rgba(0, 0, 0, .35);
-  border: 1px solid rgba(244, 236, 216, .3);
-  padding: .35rem .7rem;
+#hud > * { pointer-events: auto; }
+
+/* --- painel: canto em degrau, como a carta ------------------------------- */
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  padding: .6rem .8rem;
 }
 
-#links a:hover { border-color: #e8b84b; color: #e8b84b; }
+/* --- topo: oponentes ------------------------------------------------------ */
+
+#opponents {
+  display: flex;
+  gap: .6rem;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.opponent {
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  padding: .5rem .8rem;
+  min-width: 8.5rem;
+  text-align: center;
+}
+
+.opponent .name { color: var(--paper); }
+.opponent .meta { font-size: 12px; opacity: .7; }
+.opponent .chips { color: var(--gold); letter-spacing: .15em; }
+
+.opponent.out { opacity: .35; }
+
+.opponent.targetable {
+  cursor: pointer;
+  border-color: var(--gold);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.opponent.targetable:hover { background: rgba(232, 184, 75, .25); }
+
+@keyframes pulse {
+  50% { border-color: rgba(232, 184, 75, .35); }
+}
+
+/* --- rodape: voce e as acoes ---------------------------------------------- */
+
+#bottom {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+#you { min-width: 11rem; }
+#you .chips { color: var(--gold); font-size: 18px; letter-spacing: .2em; }
+
+#actions { flex: 1; text-align: center; }
+#prompt { margin-bottom: .5rem; min-height: 1.4em; }
+#prompt .highlight { color: var(--gold); }
+
+button {
+  font: inherit;
+  color: var(--paper);
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  padding: .45rem .9rem;
+  margin: 0 .25rem;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+button:disabled { opacity: .3; cursor: not-allowed; }
+button.primary { border-color: var(--gold); color: var(--gold); }
+button.danger { border-color: var(--red); color: var(--red); }
+
+/* --- log ------------------------------------------------------------------ */
+
+#log {
+  width: 17rem;
+  max-height: 11rem;
+  overflow-y: auto;
+  font-size: 12px;
+}
+#log div { padding: .05rem 0; opacity: .85; }
+#log .turn { opacity: .5; }
+#log .bluff { color: var(--gold); }
+#log .over { color: var(--gold); font-weight: bold; }
+
+/* --- telas cheias: setup, passe o dispositivo, fim ------------------------ */
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 26, 36, .9);
+  z-index: 10;
+}
+#overlay.open { display: flex; }
+
+.screen {
+  background: var(--felt-shadow);
+  border: 1px solid var(--panel-line);
+  padding: 2rem;
+  min-width: 22rem;
+  text-align: center;
+}
+
+.screen h1 { color: var(--gold); font-size: 1.1rem; margin: 0 0 .35rem; }
+.screen p { opacity: .7; margin: 0 0 1.2rem; }
+.screen label { display: block; margin-bottom: .6rem; }
+
+input[type="number"] {
+  font: inherit;
+  color: var(--paper);
+  background: var(--ink);
+  border: 1px solid var(--panel-line);
+  padding: .3rem;
+  width: 5rem;
+  margin-left: .5rem;
+}
+
+/* --- painel de declaracao de ataque --------------------------------------- */
+
+#spades { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: 1rem 0; }
+
+.spade {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  padding: .4rem .6rem;
+  min-width: 3rem;
+  cursor: pointer;
+  font-weight: bold;
+}
+.spade:hover { outline: 2px solid var(--gold); }
+/* Apagada = voce nao tem essa carta. Continua clicavel: e o blefe. */
+.spade.missing { background: rgba(244, 236, 216, .28); color: rgba(26, 26, 36, .55); }
+
+.hint { font-size: 12px; opacity: .6; }
