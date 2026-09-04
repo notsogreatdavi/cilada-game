@@ -16,7 +16,7 @@ import { handRestHeight } from "./render/layout";
 import { CardFlights } from "./render/flyingCard";
 import { CardPicker } from "./render/picking";
 import { createTableScene, handleResize } from "./render/scene";
-import { buildTable } from "./render/table";
+import { buildTable, pickRoleOf, type Interactable, type PickRole } from "./render/table";
 import { TweenGroup, easeOutQuad } from "./render/tween";
 
 const canvas = requireElement<HTMLCanvasElement>("#table");
@@ -44,6 +44,7 @@ let pending: Pending = { kind: "none" };
 let viewerId: PlayerId | null = null;
 let tableGroup: THREE.Group | null = null;
 let picker: CardPicker | null = null;
+let handMeshes: THREE.Mesh[] = [];
 let hovered: THREE.Mesh | null = null;
 
 const hud = new Hud(hudRoot, {
@@ -192,12 +193,49 @@ function drawTable(): void {
   const view = viewFor(session.currentState, currentViewer());
 
   if (tableGroup) scene.scene.remove(tableGroup);
-  const built = buildTable(view);
+  const built = buildTable(view, interactableNow());
   tableGroup = built.root;
   scene.scene.add(tableGroup);
 
-  picker = new CardPicker(scene.camera, built.handMeshes);
+  picker = new CardPicker(scene.camera, built.pickTargets);
+  handMeshes = built.handMeshes;
   hovered = null;
+}
+
+/**
+ * O que a cena deve destacar e aceitar como clique agora.
+ *
+ * Sai de `offerFor`, a mesma fonte que alimenta os botoes: cena e HUD nunca
+ * divergem sobre o que e permitido.
+ */
+function interactableNow(): Interactable {
+  if (!session || session.finished) return NOTHING;
+
+  const actor = session.actor;
+  if (!actor || director.busy || session.awaitingHandoff) return NOTHING;
+
+  const offer = offerFor(session.currentState, actor, pending);
+
+  return {
+    cards: offer.clickableCards,
+    seats: new Set(offer.targetable),
+    deck: offer.deckClickable,
+  };
+}
+
+const NOTHING: Interactable = { cards: new Set(), seats: new Set(), deck: false };
+
+function isActionable(role: PickRole): boolean {
+  const now = interactableNow();
+
+  switch (role.role) {
+    case "deck":
+      return now.deck;
+    case "seat":
+      return now.seats.has(role.owner);
+    case "hand":
+      return now.cards.has(role.cardId);
+  }
 }
 
 function drawHud(): void {
@@ -281,20 +319,40 @@ function chooseTarget(target: PlayerId): void {
   if (action) dispatch(action);
 }
 
-function clickCard(id: string): void {
+/** Roteia o clique na cena conforme o papel do que foi atingido. */
+function clickScene(target: PickRole): void {
   if (!session || director.busy) return;
 
   const actor = session.actor;
   if (!actor) return;
 
-  const state = session.currentState;
-  const offer = offerFor(state, actor, pending);
-  if (!offer.clickableCards.has(id)) return;
+  const offer = offerFor(session.currentState, actor, pending);
+
+  switch (target.role) {
+    case "deck":
+      if (offer.deckClickable) dispatch({ type: "draw" });
+      return;
+
+    case "seat":
+      if (offer.targetable.includes(target.owner)) chooseTarget(target.owner);
+      return;
+
+    case "hand":
+      if (offer.clickableCards.has(target.cardId)) clickCard(target.cardId);
+      return;
+  }
+}
+
+function clickCard(id: string): void {
+  if (!session) return;
+
+  const actor = session.actor;
+  if (!actor) return;
 
   const card = findInHand(actor, id);
   if (!card) return;
 
-  switch (state.phase.kind) {
+  switch (session.currentState.phase.kind) {
     case "discard":
       return dispatch({ type: "discard", card });
     case "awaitingTrade":
@@ -302,13 +360,27 @@ function clickCard(id: string): void {
     case "awaitingDefense":
       return dispatch({ type: "defend", card });
     case "action":
-      // Paus e ouros so precisam do alvo; a carta ja foi escolhida.
-      pending = card.suit === "clubs"
-        ? { kind: "steal", card }
-        : { kind: "trade", card };
+      // A carta ja foi escolhida; falta o alvo. Espada clicada e sempre
+      // ataque honesto — para mentir e preciso o painel, porque a carta
+      // que se quer declarar nao esta na mao para ser clicada.
+      pending = pendingForCard(card);
+      drawTable();
       return drawHud();
     default:
       return;
+  }
+}
+
+function pendingForCard(card: Card): Pending {
+  switch (card.suit) {
+    case "clubs":
+      return { kind: "steal", card };
+    case "diamonds":
+      return { kind: "trade", card };
+    case "spades":
+      return { kind: "attackWith", declared: card };
+    default:
+      return { kind: "none" };
   }
 }
 
@@ -332,20 +404,27 @@ function dispatch(action: Parameters<Session["dispatch"]>[0]): void {
 canvas.addEventListener("pointermove", (event) => {
   if (!picker || director.busy) return;
 
+  // Um raycast so: `pick` ja devolve o objeto de onde sai tanto o hover
+  // quanto o papel, e raycast por movimento de mouse sai caro.
   const hit = picker.pick(event.clientX, event.clientY);
-  const mesh = hit instanceof THREE.Mesh ? hit : null;
+  const role = hit ? pickRoleOf(hit) : null;
+
+  // O cursor so promete clique onde ha acao nesta fase — prometer sobre um
+  // oponente que ainda nao e alvo faz o jogador clicar e nada acontecer.
+  canvas.style.cursor = role && isActionable(role) ? "pointer" : "default";
+
+  const mesh =
+    hit instanceof THREE.Mesh && handMeshes.includes(hit) ? hit : null;
   if (mesh === hovered) return;
 
   if (hovered) liftCard(hovered, 0);
   hovered = mesh;
   if (hovered) liftCard(hovered, 0.3);
-
-  canvas.style.cursor = hovered ? "pointer" : "default";
 });
 
 canvas.addEventListener("click", (event) => {
-  const id = picker?.pickCardId(event.clientX, event.clientY);
-  if (id) clickCard(id);
+  const target = picker?.pickRole(event.clientX, event.clientY);
+  if (target) clickScene(target);
 });
 
 function liftCard(mesh: THREE.Mesh, amount: number): void {
