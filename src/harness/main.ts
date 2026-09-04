@@ -14,6 +14,15 @@ import {
 } from "../game/state";
 import { redactEvents, viewFor } from "../game/view";
 import {
+  accumulate,
+  bluffRate,
+  challengeAccuracy,
+  challengeRate,
+  emptyStats,
+  percent,
+  type Stats,
+} from "./stats";
+import {
   button,
   cardElement,
   cardLabel,
@@ -39,6 +48,7 @@ interface Session {
   pending: Pending;
   handOff: boolean;
   reveal: boolean;
+  stats: Stats;
   /** Quem esta com o dispositivo agora — decide quando pedi-lo de volta. */
   holder: PlayerId | null;
 }
@@ -98,6 +108,7 @@ function startGame(): void {
     pending: { kind: "none" },
     handOff: automatic.size < count,
     reveal: false,
+    stats: emptyStats(),
     holder: null,
   };
 
@@ -145,6 +156,7 @@ function renderGame(): void {
 
   screen.append(renderActions(actor));
   if (session.reveal) screen.append(renderDebug());
+  screen.append(renderStats());
   screen.append(renderLog());
 
   app!.replaceChildren(screen);
@@ -174,6 +186,7 @@ function renderGameOver(): void {
   screen.innerHTML = `<h1>${playerById(state, state.phase.winner).name} venceu</h1>`;
   screen.append(button("nova partida", renderSetup, "primary"));
   app!.replaceChildren(screen);
+  app!.append(renderStats());
   app!.append(renderLog());
 }
 
@@ -354,10 +367,12 @@ function cancelPending(): void {
 function dispatch(action: Action): void {
   if (!session) return;
 
-  const result = applyAction(session.state, action);
-  session.state = result.state;
+  const before = session.state;
+  const applied = applyAction(before, action);
+  session.state = applied.state;
+  session.stats = accumulate(session.stats, before, applied.events);
+  recordLog(applied.events);
   session.pending = { kind: "none" };
-  recordLog(result.events);
 
   advance();
 }
@@ -376,9 +391,11 @@ function advance(): void {
     const [action, rng] = chooseRandomAction(session.state, actor, session.rng);
     session.rng = rng;
 
-    const result = applyAction(session.state, action);
-    session.state = result.state;
-    recordLog(result.events);
+    const before = session.state;
+    const applied = applyAction(before, action);
+    session.state = applied.state;
+    session.stats = accumulate(session.stats, before, applied.events);
+    recordLog(applied.events);
   }
 
   const next = playerToAct(session.state);
@@ -418,6 +435,35 @@ function renderLog(): HTMLElement {
   }
 
   box.append(log);
+  return box;
+}
+
+function renderStats(): HTMLElement {
+  const { stats } = session!;
+  const box = section("estatisticas da partida");
+
+  const rows: Array<[string, string]> = [
+    ["turnos", String(stats.turns)],
+    ["ataques", String(stats.attacks)],
+    ["blefes tentados", `${stats.bluffsAttempted} (${percent(bluffRate(stats))} dos ataques)`],
+    ["blefes pegos", String(stats.bluffsCaught)],
+    ["desafios", `${stats.challenges} (${percent(challengeRate(stats))} dos ataques)`],
+    ["acerto ao desafiar", percent(challengeAccuracy(stats))],
+    ["defesas com copas", String(stats.defenses)],
+    ["roubos / trocas", `${stats.steals} / ${stats.trades}`],
+    ["reembaralhamentos", String(stats.reshuffles)],
+  ];
+
+  const table = document.createElement("table");
+  const body = document.createElement("tbody");
+  for (const [label, value] of rows) {
+    const row = document.createElement("tr");
+    row.innerHTML = `<th>${label}</th><td>${value}</td>`;
+    body.append(row);
+  }
+  table.append(body);
+  box.append(table);
+
   return box;
 }
 
