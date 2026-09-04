@@ -180,3 +180,13 @@ describe("sigilo da defesa", () => {
     expect(state.deck.length + 1).toBeGreaterThan(0);
   });
 });
+
+describe("reposicao apos a defesa", () => {
+  it("devolve a mao do defensor ao tamanho cheio", () => {
+    const antes = underAttack(honesto, [HEART, FILLER, FILLER, FILLER, FILLER]);
+    const { state, events } = applyAction(antes, { type: "defend", card: HEART });
+
+    expect(playerById(state, "p1").hand).toHaveLength(HAND_SIZE);
+    expect(events.some((e) => e.type === "drew" && e.player === "p1")).toBe(true);
+  });
+});

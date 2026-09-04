@@ -40,6 +40,19 @@ describe("steal", () => {
     ]);
 
   it("move uma carta do alvo para o ladrao e gasta os paus", () => {
+    const { state, events } = applyAction(armado(), {
+      type: "steal", target: "p1", card: CLUB,
+    });
+
+    const roubo = events.find((e) => e.type === "stole");
+    expect(roubo).toBeDefined();
+    expect(state.discard.map(cardId)).toContain(cardId(CLUB));
+    if (roubo?.type === "stole") {
+      expect(playerById(state, "p0").hand.map(cardId)).toContain(cardId(roubo.card));
+    }
+  });
+
+  it("repoe a mao do alvo na hora, para que ela nao encolha", () => {
     const antes = armado();
     const maoAlvoAntes = playerById(antes, "p1").hand.length;
 
@@ -47,9 +60,9 @@ describe("steal", () => {
       type: "steal", target: "p1", card: CLUB,
     });
 
-    expect(playerById(state, "p1").hand).toHaveLength(maoAlvoAntes - 1);
-    expect(state.discard.map(cardId)).toContain(cardId(CLUB));
-    expect(events.some((e) => e.type === "stole")).toBe(true);
+    expect(playerById(state, "p1").hand).toHaveLength(maoAlvoAntes);
+    expect(state.deck).toHaveLength(antes.deck.length - 1);
+    expect(events.some((e) => e.type === "drew" && e.player === "p1")).toBe(true);
   });
 
   it("deixa o ladrao com uma carta a mais, exigindo descarte", () => {

@@ -82,11 +82,15 @@ function steal(
     (hand) => [...removeCard(hand, club), stolen],
   );
 
-  return endAction(
+  const [replenished, drawEvents] = replenish(
     { ...withTransfer, discard: [...withTransfer.discard, club] },
-    actor,
-    [{ type: "stole", thief: actor, target: targetId, card: stolen }],
+    targetId,
   );
+
+  return endAction(replenished, actor, [
+    { type: "stole", thief: actor, target: targetId, card: stolen },
+    ...drawEvents,
+  ]);
 }
 
 /**
@@ -184,8 +188,14 @@ function defend(state: GameState, defender: PlayerId, heart: Card): Result {
     declared,
   );
 
-  return endAction({ ...spent, burned: [...spent.burned, heart] }, attacker, [
+  const [replenished, drawEvents] = replenish(
+    { ...spent, burned: [...spent.burned, heart] },
+    defender,
+  );
+
+  return endAction(replenished, attacker, [
     { type: "defended", player: defender, card: heart },
+    ...drawEvents,
   ]);
 }
 
@@ -288,6 +298,25 @@ function checkVictory(state: GameState, events: GameEvent[]): Result | null {
     state: { ...state, phase: { kind: "gameOver", winner: winner.id } },
     events: [...events, { type: "gameOver", winner: winner.id }],
   };
+}
+
+/**
+ * Devolve a mao de um jogador que nao esta na vez ao tamanho cheio.
+ *
+ * Quem sofre um roubo ou gasta copas na defesa perde uma carta fora do
+ * proprio turno. Sem reposicao imediata essa perda nunca seria recuperada —
+ * a mao encolheria a cada ataque sofrido ate o jogador nao poder mais agir.
+ */
+function replenish(state: GameState, id: PlayerId): [GameState, GameEvent[]] {
+  const player = playerById(state, id);
+  if (player.eliminated || player.hand.length >= HAND_SIZE) return [state, []];
+
+  const [card, drawn, events] = drawCard(state);
+
+  return [
+    updateHand(drawn, id, (hand) => [...hand, card]),
+    [...events, { type: "drew", player: id, card }],
+  ];
 }
 
 // --- baralho ----------------------------------------------------------------
