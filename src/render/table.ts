@@ -1,7 +1,9 @@
 import * as THREE from "three";
-import type { Card } from "../game/cards";
+import { cardId, type Card } from "../game/cards";
+import type { PlayerId } from "../game/state";
 import type { PlayerView } from "../game/view";
 import { createCardMesh } from "./cardMesh";
+import { addOutline } from "./outline";
 import {
   CARD_HEIGHT,
   DECK_POSITION,
@@ -27,35 +29,113 @@ const OPPONENT_FAN_SCALE = 0.42;
 const LOCAL_HAND_PULL = 0.88;
 const STACK_DEPTH = 6;
 
+/**
+ * Papel de cada malha clicavel na mesa.
+ *
+ * O tipo discriminado faz o compilador cobrar o tratamento de cada caso em
+ * quem roteia o clique.
+ */
+export type PickRole =
+  | { role: "hand"; cardId: string }
+  | { role: "deck" }
+  | { role: "seat"; owner: PlayerId };
+
 export interface TableObjects {
   root: THREE.Group;
-  /** Cartas da mao local — os alvos do raycasting. */
+  /** Tudo que responde ao raycasting. */
+  pickTargets: THREE.Mesh[];
+  /** Cartas da mao local, para o hover que levanta. */
   handMeshes: THREE.Mesh[];
 }
 
-export function buildTable(view: PlayerView): TableObjects {
+/** O que a cena deve destacar e aceitar como clique nesta fase. */
+export interface Interactable {
+  cards: ReadonlySet<string>;
+  seats: ReadonlySet<PlayerId>;
+  deck: boolean;
+}
+
+export const NOTHING_INTERACTABLE: Interactable = {
+  cards: new Set(),
+  seats: new Set(),
+  deck: false,
+};
+
+function tag(mesh: THREE.Mesh, role: PickRole): void {
+  Object.assign(mesh.userData, role);
+}
+
+export function pickRoleOf(object: THREE.Object3D): PickRole | null {
+  const data = object.userData as Partial<PickRole & { role: string }>;
+
+  switch (data.role) {
+    case "hand":
+      return data.cardId ? { role: "hand", cardId: data.cardId } : null;
+    case "deck":
+      return { role: "deck" };
+    case "seat":
+      return data.owner ? { role: "seat", owner: data.owner } : null;
+    default:
+      return null;
+  }
+}
+
+export function buildTable(
+  view: PlayerView,
+  interactable: Interactable = NOTHING_INTERACTABLE,
+): TableObjects {
   const root = new THREE.Group();
   const seats = seatPositions(view.opponents.length + 1);
 
   const localSeat = seats[0];
   if (!localSeat) throw new Error("buildTable: mesa sem assento local");
 
+  const pickTargets: THREE.Mesh[] = [];
+
   const handMeshes = buildHand(view.you.hand, localSeat);
-  for (const mesh of handMeshes) root.add(mesh);
+  view.you.hand.forEach((card, index) => {
+    const mesh = handMeshes[index];
+    if (!mesh) return;
+
+    const id = cardId(card);
+    tag(mesh, { role: "hand", cardId: id });
+    if (interactable.cards.has(id)) addOutline(mesh);
+
+    root.add(mesh);
+    pickTargets.push(mesh);
+  });
 
   view.opponents.forEach((opponent, index) => {
     const seat = seats[index + 1];
     if (!seat || opponent.eliminated) return;
 
+    const targetable = interactable.seats.has(opponent.id);
+
     for (const mesh of buildOpponentHand(opponent.handSize, seat)) {
+      // A mao inteira do oponente e alvo, nao so a carta de cima:
+      // alvo pequeno e alvo ruim para o mouse.
+      tag(mesh, { role: "seat", owner: opponent.id });
+      if (targetable) addOutline(mesh);
+
       root.add(mesh);
+      pickTargets.push(mesh);
     }
   });
 
-  root.add(buildStack(view.deckSize, DECK_POSITION, null));
-  root.add(buildStack(view.discard.length, DISCARD_POSITION, view.discard.at(-1) ?? null));
+  const deck = buildStack(view.deckSize, DECK_POSITION, null);
+  for (const mesh of deck.meshes) {
+    tag(mesh, { role: "deck" });
+    pickTargets.push(mesh);
+  }
+  if (interactable.deck && deck.top) addOutline(deck.top);
+  root.add(deck.group);
 
-  return { root, handMeshes };
+  const discard = buildStack(
+    view.discard.length, DISCARD_POSITION, view.discard.at(-1) ?? null,
+  );
+  root.add(discard.group);
+
+  return { root, pickTargets, handMeshes };
 }
 
 /**
@@ -104,8 +184,19 @@ function buildOpponentHand(handSize: number, seat: Seat): THREE.Mesh[] {
   });
 }
 
-function buildStack(count: number, at: { x: number; z: number }, top: Card | null): THREE.Group {
+interface Stack {
+  group: THREE.Group;
+  meshes: THREE.Mesh[];
+  top: THREE.Mesh | null;
+}
+
+function buildStack(
+  count: number,
+  at: { x: number; z: number },
+  top: Card | null,
+): Stack {
   const group = new THREE.Group();
+  const meshes: THREE.Mesh[] = [];
   const visible = Math.min(count, STACK_DEPTH);
 
   for (let index = 0; index < visible; index++) {
@@ -115,9 +206,10 @@ function buildStack(count: number, at: { x: number; z: number }, top: Card | nul
     mesh.position.set(at.x, 0.01 + stackHeight(index), at.z);
     mesh.rotation.set(-Math.PI / 2, 0, 0);
     group.add(mesh);
+    meshes.push(mesh);
   }
 
-  return group;
+  return { group, meshes, top: meshes.at(-1) ?? null };
 }
 
 function rotateAroundY(x: number, z: number, angle: number): { x: number; z: number } {
