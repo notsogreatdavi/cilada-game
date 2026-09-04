@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vite/
+
+.claude/
+
+*.local
+.env
+.env.*
+
+.DS_Store
+*.swp
