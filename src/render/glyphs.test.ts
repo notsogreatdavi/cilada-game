@@ -34,9 +34,16 @@ describe("cobertura dos glifos", () => {
 });
 
 describe("dimensoes", () => {
-  it("mantem os naipes pequenos em 5x5", () => {
+  it("mantem os naipes pequenos em 5x6", () => {
     for (const suit of SUITS) {
-      expect(bitmapSize(SUIT_SMALL[suit]), suit).toEqual({ width: 5, height: 5 });
+      expect(bitmapSize(SUIT_SMALL[suit]), suit).toEqual({ width: 5, height: 6 });
+    }
+  });
+
+  it("da haste a espadas e paus, para nao confundir com ouros e copas", () => {
+    for (const suit of ["spades", "clubs"] as const) {
+      expect(SUIT_SMALL[suit].at(-1), suit).toBe(".XXX.");
+      expect(SUIT_SMALL[suit].at(-2), suit).toBe("..X..");
     }
   });
 

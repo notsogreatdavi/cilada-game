@@ -69,16 +69,20 @@ const CLUB_LARGE: Bitmap = [
 
 // --- naipes pequenos (5x5), para os cantos e os pips ------------------------
 
+// Todos em 5x6. A haste nas duas ultimas linhas e o que separa espadas de
+// ouros e paus de copas quando o pip aparece pequeno na mesa.
 const SPADE_SMALL: Bitmap = [
   "..X..",
   ".XXX.",
   "XXXXX",
   "XXXXX",
+  "..X..",
   ".XXX.",
 ];
 
 const HEART_SMALL: Bitmap = [
   "XX.XX",
+  "XXXXX",
   "XXXXX",
   "XXXXX",
   ".XXX.",
@@ -88,6 +92,7 @@ const HEART_SMALL: Bitmap = [
 const DIAMOND_SMALL: Bitmap = [
   "..X..",
   ".XXX.",
+  "XXXXX",
   "XXXXX",
   ".XXX.",
   "..X..",
@@ -99,6 +104,7 @@ const CLUB_SMALL: Bitmap = [
   "XX.XX",
   "XXXXX",
   "..X..",
+  ".XXX.",
 ];
 
 export const SUIT_LARGE: Record<Suit, Bitmap> = {

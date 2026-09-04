@@ -13,8 +13,13 @@ export const CARD_WIDTH = 71;
 export const CARD_HEIGHT = 95;
 
 const CORNER_CUT = 3;
-const MARGIN = 4;
-const PIP_AREA = { x: 14, y: 14, width: 43, height: 67 };
+const MARGIN = 5;
+const INDEX_SCALE = 2;
+// Pips em escala 1: a escala 2 os pips do 9 e do 10 se sobrepoem, e nao ha
+// area util suficiente numa carta de 71x95 para dez pips grandes. A hierarquia
+// visual fica por conta do indice, que e grande.
+const PIP_SCALE = 1;
+const PIP_AREA = { x: 16, y: 28, width: 40, height: 54 };
 
 /**
  * Posicoes dos pips em fracoes da area central, no arranjo classico de
@@ -23,8 +28,8 @@ const PIP_AREA = { x: 14, y: 14, width: 43, height: 67 };
  * Um pip com y > 0.5 e desenhado de cabeca para baixo, como numa carta real.
  */
 export function pipLayout(rank: Rank): Array<[number, number]> {
-  const left = 0.5 - 0.28;
-  const right = 0.5 + 0.28;
+  const left = 0.5 - 0.32;
+  const right = 0.5 + 0.32;
   const middle = 0.5;
 
   switch (rank) {
@@ -140,6 +145,14 @@ function drawCardBase(context: CanvasRenderingContext2D): void {
   drawRoundedRect(context, 1, 1, CARD_WIDTH - 2, CARD_HEIGHT - 2, PALETTE.cardFace);
 }
 
+/**
+ * Indice no canto superior esquerdo, e so ali.
+ *
+ * A carta de baralho repete o indice rotacionado no canto oposto, mas numa
+ * fonte de 3x5 pixels a rotacao nao e reconhecivel: o 3 vira E, o 4 vira h,
+ * o J vira um gancho. Um indice grande e legivel num canto so vale mais que
+ * dois ilegiveis — ainda mais numa mesa 3D, onde a carta aparece pequena.
+ */
 function drawCorners(
   context: CanvasRenderingContext2D,
   card: Card,
@@ -148,20 +161,9 @@ function drawCorners(
   const rank = RANK_GLYPH[card.rank];
   const suit = SUIT_SMALL[card.suit];
 
-  drawBitmap(context, rank, MARGIN, MARGIN, color);
-  drawBitmap(context, suit, MARGIN, MARGIN + 7, color);
-
-  const rankFlipped = rotate180(rank);
-  const suitFlipped = rotate180(suit);
-  const rankWidth = Math.max(...rank.map((row) => row.length));
-
+  drawBitmap(context, rank, MARGIN, MARGIN, color, INDEX_SCALE);
   drawBitmap(
-    context, rankFlipped,
-    CARD_WIDTH - MARGIN - rankWidth, CARD_HEIGHT - MARGIN - 5, color,
-  );
-  drawBitmap(
-    context, suitFlipped,
-    CARD_WIDTH - MARGIN - 5, CARD_HEIGHT - MARGIN - 12, color,
+    context, suit, MARGIN, MARGIN + 5 * INDEX_SCALE + 2, color, INDEX_SCALE,
   );
 }
 
@@ -172,7 +174,7 @@ function drawCenter(
 ): void {
   const figure = FACE_FIGURE[card.rank];
 
-  if (figure) return drawFace(context, figure, card, color);
+  if (figure) return drawFace(context, figure, color);
   if (card.rank === "A") return drawAce(context, card, color);
 
   drawPips(context, card, color);
@@ -185,22 +187,22 @@ function drawAce(
 ): void {
   drawBitmapCentered(
     context, SUIT_LARGE[card.suit],
-    CARD_WIDTH / 2, CARD_HEIGHT / 2, color, 2,
+    CARD_WIDTH / 2, CARD_HEIGHT / 2 + 6, color, 3,
   );
 }
 
 function drawFace(
   context: CanvasRenderingContext2D,
   figure: Bitmap,
-  card: Card,
   color: string,
 ): void {
   // Moldura dourada: e o que separa figura de numero num relance.
-  strokeRect(context, 13, 13, CARD_WIDTH - 26, CARD_HEIGHT - 26, PALETTE.gold);
+  const frame = { x: 14, y: 26, width: CARD_WIDTH - 28, height: CARD_HEIGHT - 40 };
+  strokeRect(context, frame.x, frame.y, frame.width, frame.height, PALETTE.gold);
 
-  drawBitmapCentered(context, figure, CARD_WIDTH / 2, CARD_HEIGHT / 2 - 2, color, 2);
   drawBitmapCentered(
-    context, SUIT_SMALL[card.suit], CARD_WIDTH / 2, CARD_HEIGHT - 22, color,
+    context, figure,
+    frame.x + frame.width / 2, frame.y + frame.height / 2, color, 2,
   );
 }
 
@@ -216,7 +218,7 @@ function drawPips(
     const x = PIP_AREA.x + fx * PIP_AREA.width;
     const y = PIP_AREA.y + fy * PIP_AREA.height;
 
-    drawBitmapCentered(context, fy > 0.5 ? flipped : pip, x, y, color, 1);
+    drawBitmapCentered(context, fy > 0.5 ? flipped : pip, x, y, color, PIP_SCALE);
   }
 }
 
