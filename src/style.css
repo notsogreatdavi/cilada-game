@@ -1,5 +1,5 @@
 /* Interface na mesma gramatica visual das cartas: pixel, canto em degrau,
-   sombra solida. Nada de desfoque — desfoque nao existe em pixel art. */
+   sombra solida. Nada de desfoque: desfoque nao existe em pixel art. */
 
 :root {
   --felt: #2f6b4f;
@@ -156,6 +156,38 @@ body {
   gap: .35rem;
 }
 #you .chips { display: flex; gap: .25rem; }
+
+/*
+ * Nova partida e som sao controles de fundo, nao jogadas.
+ *
+ * Com a moldura cheia de botao eles competiam com as acoes do turno, que
+ * ficam ao lado. Aqui viram texto apagado que so acende no hover.
+ */
+#you .menu {
+  display: flex;
+  gap: .9rem;
+  margin-top: .3rem;
+}
+
+#you .menu button {
+  margin: 0;
+  padding: .1rem 0;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  clip-path: none;
+  opacity: .5;
+}
+
+#you .menu button:hover:not(:disabled) {
+  background-color: transparent;
+  opacity: 1;
+}
+
+#you .menu button:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
 .piles { display: flex; gap: .7rem; }
 .pile { display: flex; align-items: center; gap: .25rem; }
 
@@ -219,7 +251,7 @@ button.danger {
     inset -2px -2px 0 #7a1f2b;
 }
 
-/* Defender e a unica acao que anula sem ferir ninguem — e tem cor propria. */
+/* Defender e a unica acao que anula sem ferir ninguem, e tem cor propria. */
 button.defence {
   color: var(--blue-light);
   box-shadow:
@@ -310,7 +342,7 @@ select { width: 9rem; }
 }
 
 .spade:hover { box-shadow: inset 2px 2px 0 var(--gold), inset -2px -2px 0 #8a6a1f; }
-/* Apagada = voce nao tem essa carta. Continua clicavel: e o blefe. */
+/* Apagada = voce nao tem essa carta. Continua clicavel, e o blefe. */
 .spade.missing { background: #b8b0a0; }
 
 /* --- aviso central -------------------------------------------------------- */
