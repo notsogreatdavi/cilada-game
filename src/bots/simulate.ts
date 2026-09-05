@@ -1,5 +1,5 @@
-import { chooseActionFor } from "../bots";
-import { randomBot } from "../bots/random";
+import { chooseActionFor } from "./index";
+import { randomBot } from "./random";
 import { applyAction } from "../game/reducer";
 import { seedRng } from "../game/rng";
 import { playerToAct, setupGame, type PlayerId } from "../game/state";
