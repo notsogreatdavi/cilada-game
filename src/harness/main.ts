@@ -65,7 +65,7 @@ let session: Session | null = null;
 function renderSetup(): void {
   const view = section("");
   view.innerHTML = `
-    <h1>Card Game — harness de playtest</h1>
+    <h1>Cilada Game — harness de playtest</h1>
     <p class="dim">
       Interface descartavel para jogar as regras antes de investir no 3D.
       Removida na etapa 5.

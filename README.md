@@ -1,6 +1,10 @@
-# Card Game
+# Cilada Game
 
-Jogo de cartas de blefe com baralho comum, jogavel no navegador. Renderizacao 3D com three.js.
+Jogo de cartas de blefe com baralho comum, jogavel no navegador. Renderizacao
+3D com three.js.
+
+O nome diz a mecanica: cada turno e uma chance de armar uma cilada para os
+outros — declarar uma carta que voce nao tem e torcer para ninguem duvidar.
 
 ## Regras base
 
