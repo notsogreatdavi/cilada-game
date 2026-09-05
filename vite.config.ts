@@ -6,8 +6,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: "index.html",
-        // Ferramenta de playtest, removida na etapa 5.
-        harness: "harness.html",
+        // A galeria fica: e onde se confere a arte das cartas.
         cards: "cards.html",
       },
     },
