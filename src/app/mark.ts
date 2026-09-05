@@ -24,7 +24,7 @@ function drawLeaningCard(
   height: number,
   lean: -1 | 1,
 ): void {
-  const STEP = 4;
+  const STEP = 3;
 
   for (let row = 0; row < height; row++) {
     const shift = lean * Math.floor(row / STEP);
@@ -39,9 +39,10 @@ function drawLeaningCard(
     }
   }
 
-  // Fio dourado na borda de cima: e o que separa as duas cartas no leque.
+  // Fio dourado em cima e embaixo: e o que separa as duas cartas no leque.
   context.fillStyle = PALETTE.gold;
   context.fillRect(x, top, width, 1);
+  context.fillRect(x + lean * Math.floor((height - 1) / STEP), top + height - 1, width, 1);
 }
 
 let cache: HTMLCanvasElement | null = null;
@@ -51,8 +52,10 @@ export function markTexture(): HTMLCanvasElement {
 
   const { canvas, context } = createPixelCanvas(WIDTH, HEIGHT);
 
-  drawLeaningCard(context, 11, 13, 16, 26, -1);
-  drawLeaningCard(context, 19, 13, 16, 26, 1);
+  // Separadas o bastante para se lerem como DUAS cartas: coladas viram um
+  // trapezio solido atras da lamina.
+  drawLeaningCard(context, 7, 14, 15, 25, -1);
+  drawLeaningCard(context, 24, 14, 15, 25, 1);
 
   // A lamina, por cima das duas.
   context.fillStyle = PALETTE.cardFace;
