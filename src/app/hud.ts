@@ -118,8 +118,9 @@ export class Hud {
   private renderYou(view: PlayerView, muted: boolean): void {
     const menu = element("div", "menu");
     menu.append(
-      button("nova partida", () => this.callbacks.onAction({ kind: "restart" })),
-      button(muted ? "som off" : "som on", () => this.callbacks.onAction({ kind: "mute" })),
+      smallButton("nova partida", () => this.callbacks.onAction({ kind: "restart" })),
+      smallButton(muted ? "som off" : "som on",
+        () => this.callbacks.onAction({ kind: "mute" })),
     );
 
     this.you.replaceChildren(
@@ -173,6 +174,13 @@ export class Hud {
 }
 
 const LOG_LINES = 14;
+
+/** Estes dois tinham ficado com texto comum enquanto o resto virou pixel. */
+function smallButton(label: string, onClick: () => void): HTMLButtonElement {
+  const node = button("", onClick);
+  node.append(pixelTextElement(label, { size: 8, color: PALETTE.cardFace }));
+  return node;
+}
 
 function chipRow(count: number, total = 3): HTMLElement {
   const row = element("div", "chips");
