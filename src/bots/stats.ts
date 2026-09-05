@@ -40,7 +40,7 @@ export function emptyStats(): Stats {
 }
 
 /**
- * Acumula uma transicao. `before` e o estado ANTES da acao — e onde a mao do
+ * Acumula uma transicao. `before` e o estado ANTES da acao, e onde a mao do
  * atacante ainda mostra se a declaracao era verdade.
  */
 export function accumulate(

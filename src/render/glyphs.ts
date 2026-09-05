@@ -4,7 +4,7 @@ import type { Bitmap } from "./pixel";
 /**
  * Os glifos, pixel a pixel.
  *
- * Sao 17 no total — 4 naipes e 13 valores — em duas escalas. Desenhar a mao
+ * Sao 17 no total: 4 naipes e 13 valores: em duas escalas. Desenhar a mao
  * custa menos que domar o antialiasing de uma fonte web num canvas de 71px,
  * e cada pixel fica exatamente onde deve.
  */

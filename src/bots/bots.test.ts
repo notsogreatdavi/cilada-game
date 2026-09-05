@@ -112,7 +112,7 @@ describe("honestidade forcada", () => {
 describe("blefe do ardiloso", () => {
   it("prefere roubar ou trocar a blefar sem necessidade", () => {
     // Sem espada, mas com paus e ouros: mentir exporia a ficha de graca.
-    // Foi o torneio que mostrou isso — a primeira versao blefava aqui e
+    // Foi o torneio que mostrou isso: a primeira versao blefava aqui e
     // perdia para o cauteloso.
     const state = table({ hand: [CLUB, CLUB, DIAMOND, HEART, HEART, DIAMOND] });
     const [action] = chooseActionFor(botFor("ardiloso"), state, "p0", seedRng(1));

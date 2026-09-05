@@ -9,7 +9,7 @@ import type { PlayerView } from "../game/view";
  * nao estao ali. Trapacear fica impossivel por construcao, e nao por
  * disciplina de quem escreve a heuristica.
  *
- * `legal` ja vem calculado pelo motor — o bot escolhe dentro dele e nunca
+ * `legal` ja vem calculado pelo motor: o bot escolhe dentro dele e nunca
  * inventa uma jogada.
  */
 export interface Bot {

@@ -12,7 +12,7 @@ import { element } from "./dom";
 /**
  * O letreiro do jogo e as cartas que o cercam.
  *
- * As cartas sao as mesmas do baralho — o logo e feito do proprio jogo, nao
+ * As cartas sao as mesmas do baralho: o logo e feito do proprio jogo, nao
  * de uma arte a parte que precisaria ser mantida em sincronia.
  */
 

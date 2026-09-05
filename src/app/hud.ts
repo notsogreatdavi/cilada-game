@@ -12,7 +12,7 @@ import { chipElement, pileElement } from "./sprites";
  * Interface 2D sobre a cena.
  *
  * Os oponentes ficam no topo e sao o alvo clicavel das acoes: as cartas deles
- * na mesa sao versos pequenos e apertados, alvo ruim para o mouse — e um
+ * na mesa sao versos pequenos e apertados, alvo ruim para o mouse, e um
  * oponente sem carta nao teria nada para clicar.
  */
 
@@ -175,7 +175,7 @@ const LOG_LINES = 14;
 /**
  * A escala de texto, em px de origem antes da escala inteira.
  *
- * Eram cinco tamanhos escolhidos caso a caso — 8, 9, 10, 11 e 12. O 10
+ * Eram cinco tamanhos escolhidos caso a caso: 8, 9, 10, 11 e 12. O 10
  * colidia com o corpo e o 12 so aparecia num titulo que o letreiro ja
  * resolve, entao os dois sairam.
  */
@@ -195,7 +195,7 @@ function smallButton(label: string, onClick: () => void): HTMLButtonElement {
   return node;
 }
 
-/** Icone mais numero le mais rapido de relance — e relance e o que se tem. */
+/** Icone mais numero le mais rapido de relance, e relance e o que se tem. */
 function pileCounts(deck: number, discard: number): HTMLElement {
   const row = element("div", "piles");
 
@@ -290,7 +290,7 @@ export function describe(
     case "eliminated":
       return [who(event.player), text(" esta fora")];
     case "turnPassed":
-      return [text("— vez de "), who(event.to), text(" —")];
+      return [text("vez de "), who(event.to)];
     case "gameOver":
       return [text("FIM: "), who(event.winner), text(" venceu")];
   }

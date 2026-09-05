@@ -49,7 +49,7 @@ let pending: Pending = { kind: "none" };
  *
  * Fica congelado durante toda a sequencia de animacao: o estado do motor ja
  * avancou quando os eventos sao apresentados, entao usar o `actor` corrente
- * faria a carta descartada voar do assento de outra pessoa — e a mesa girar
+ * faria a carta descartada voar do assento de outra pessoa, e a mesa girar
  * de perspectiva no meio da animacao.
  */
 let viewerId: PlayerId | null = null;
@@ -135,7 +135,7 @@ function startGame(choice: SetupChoice): void {
  *
  * A cena ja e renderizada a cada frame de qualquer forma; sem isto ela ficaria
  * vazia e coberta. Uma partida de exemplo do proprio motor promete o jogo em
- * vez de esconder — e e substituida assim que a partida real comeca.
+ * vez de esconder, e e substituida assim que a partida real comeca.
  */
 function showMenu(): void {
   session = null;
@@ -154,7 +154,7 @@ function showOptions(): void {
 /**
  * O HUD so existe durante a partida.
  *
- * Fora dela os paineis ficavam desenhados e vazios — retangulos pretos sobre
+ * Fora dela os paineis ficavam desenhados e vazios: retangulos pretos sobre
  * o menu. Um painel sem conteudo nao deveria existir, nao apenas estar
  * transparente.
  */
@@ -193,7 +193,7 @@ function playedOutDemo(): GameState {
   return state;
 }
 
-/** Chamado quando a fila de animacao esvazia: e quando a tela pode mudar. */
+/** Chamado quando a fila de animacao esvazia, e quando a tela pode mudar. */
 function refresh(): void {
   if (!session) return;
 
@@ -243,7 +243,7 @@ function takeDevice(): void {
 
   session.takeDevice();
   overlay.close();
-  // Aqui a mesa gira de verdade: e o unico momento em que deve girar.
+  // Aqui a mesa gira de verdade, e o unico momento em que deve girar.
   viewerId = null;
   drawTable();
   drawHud();
@@ -255,8 +255,7 @@ function takeDevice(): void {
  * Reconstroi a mesa inteira a cada mudanca.
  *
  * E o mais simples que funciona e mantem a cena uma funcao pura da view.
- * As animacoes da parte 2 vao exigir que a malha persista entre estados —
- * a troca por um mapa cardId -> mesh entra la, com caso de uso real.
+ * As animacoes da parte 2 vao exigir que a malha persista entre estados: * a troca por um mapa cardId -> mesh entra la, com caso de uso real.
  */
 function currentViewer(): PlayerId {
   if (!session) return "p0";
@@ -437,7 +436,7 @@ function clickCard(id: string): void {
       return dispatch({ type: "defend", card });
     case "action":
       // A carta ja foi escolhida; falta o alvo. Espada clicada e sempre
-      // ataque honesto — para mentir e preciso o painel, porque a carta
+      // ataque honesto: para mentir e preciso o painel, porque a carta
       // que se quer declarar nao esta na mao para ser clicada.
       pending = pendingForCard(card);
       drawTable();
@@ -485,7 +484,7 @@ canvas.addEventListener("pointermove", (event) => {
   const hit = picker.pick(event.clientX, event.clientY);
   const role = hit ? pickRoleOf(hit) : null;
 
-  // O cursor so promete clique onde ha acao nesta fase — prometer sobre um
+  // O cursor so promete clique onde ha acao nesta fase: prometer sobre um
   // oponente que ainda nao e alvo faz o jogador clicar e nada acontecer.
   canvas.style.cursor = role && isActionable(role) ? "pointer" : "default";
 

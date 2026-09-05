@@ -48,7 +48,7 @@ function render(): void {
 
   const header = document.createElement("div");
   header.innerHTML = `
-    <h1>preview das cartas — ${CARD_WIDTH}×${CARD_HEIGHT} px</h1>
+    <h1>preview das cartas: ${CARD_WIDTH}×${CARD_HEIGHT} px</h1>
     <p class="dim">
       pixel art desenhada em canvas, sem fonte externa.
       confira nitidez em toda escala e legibilidade a partir de 2×.
@@ -75,7 +75,7 @@ function render(): void {
   // estatica: da para conferir a legibilidade por screenshot sem depender
   // de a aba estar visivel.
   const badges = document.createElement("div");
-  badges.innerHTML = `<h2>selos dos avisos — escala ${scale >= 3 ? 3 : 2}×</h2>`;
+  badges.innerHTML = `<h2>selos dos avisos, escala ${scale >= 3 ? 3 : 2}×</h2>`;
   const badgeGrid = document.createElement("div");
   badgeGrid.className = "grid felt";
   for (const suit of SUITS) {

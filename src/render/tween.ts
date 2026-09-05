@@ -1,7 +1,7 @@
 /**
  * Interpolacao minima.
  *
- * O jogo precisa de lerp de posicao e rotacao com easing — cerca de 40 linhas.
+ * O jogo precisa de lerp de posicao e rotacao com easing: cerca de 40 linhas.
  * Uma biblioteca de animacao inteira para isso contraria o YAGNI do projeto.
  */
 
@@ -12,7 +12,7 @@ export const easeOutQuad: Easing = (t) => 1 - (1 - t) * (1 - t);
 export const easeInOutQuad: Easing = (t) =>
   t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 
-/** Passa um pouco do alvo e volta — bom para carta que assenta na mesa. */
+/** Passa um pouco do alvo e volta: bom para carta que assenta na mesa. */
 export const easeOutBack: Easing = (t) => {
   const overshoot = 1.70158;
   return 1 + (overshoot + 1) * (t - 1) ** 3 + overshoot * (t - 1) ** 2;

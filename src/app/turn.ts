@@ -17,7 +17,7 @@ import { card, highlight, text, type PromptPart } from "./prompt";
 /** O que o jogador esta no meio de escolher. */
 export type Pending =
   | { kind: "none" }
-  /** Pelo botao: escolhe o alvo e depois declara no painel — permite blefar. */
+  /** Pelo botao: escolhe o alvo e depois declara no painel: permite blefar. */
   | { kind: "attack" }
   /** Pela cena: a espada ja foi clicada, falta o alvo. Sempre honesto. */
   | { kind: "attackWith"; declared: Card }
@@ -51,7 +51,7 @@ export function offerFor(
     case "draw":
       return {
         ...empty,
-        prompt: [text("seu turno — clique no monte para comprar")],
+        prompt: [text("seu turno: clique no monte para comprar")],
         buttons: [{ label: "comprar carta", action: { kind: "draw" }, enabled: true, style: "primary" }],
         deckClickable: true,
       };
@@ -98,7 +98,7 @@ function actionOffer(
 
   if (pending.kind === "attackWith") {
     return {
-      prompt: [card(pending.declared), text(" — atacar "), highlight("quem"), text("?")],
+      prompt: [card(pending.declared), text(": atacar "), highlight("quem"), text("?")],
       buttons: [{ label: "voltar", action: { kind: "cancel" }, enabled: true }],
       targetable: targetsOf(legal, "attack"),
       clickableCards: new Set(),
@@ -110,7 +110,7 @@ function actionOffer(
     const verb = pending.kind === "steal" ? "roubar de" : "trocar com";
 
     return {
-      prompt: [card(pending.card), text(` — ${verb} `), highlight("quem"), text("?")],
+      prompt: [card(pending.card), text(`: ${verb} `), highlight("quem"), text("?")],
       buttons: [{ label: "voltar", action: { kind: "cancel" }, enabled: true }],
       targetable: targetsOf(legal, pending.kind),
       clickableCards: new Set(),
@@ -171,7 +171,7 @@ function defenseOffer(legal: readonly Action[], declared: Card): TurnOffer {
     prompt: [
       text("atacado com "),
       card(declared),
-      text(defenses.size > 0 ? " — ou clique numa copas para defender" : ""),
+      text(defenses.size > 0 ? ". ou clique numa copas para defender" : ""),
     ],
     buttons,
     targetable: [],

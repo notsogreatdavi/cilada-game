@@ -95,7 +95,7 @@ function steal(
 
 /**
  * A troca e uma interacao de dois lados: cada um escolhe a carta que da.
- * A carta de ouros e a propria oferta — nao vai ao descarte, vai ao alvo.
+ * A carta de ouros e a propria oferta: nao vai ao descarte, vai ao alvo.
  */
 function offerTrade(
   state: GameState,
@@ -142,7 +142,7 @@ function discard(state: GameState, actor: PlayerId, card: Card): Result {
 
 /**
  * O atacante so declara a carta; o motor deduz a honestidade perguntando se
- * ela esta na mao. A carta declarada fica na mao ate a resolucao — ela pode
+ * ela esta na mao. A carta declarada fica na mao ate a resolucao: ela pode
  * precisar ser revelada.
  */
 function attack(
@@ -304,8 +304,7 @@ function checkVictory(state: GameState, events: GameEvent[]): Result | null {
  * Devolve a mao de um jogador que nao esta na vez ao tamanho cheio.
  *
  * Quem sofre um roubo ou gasta copas na defesa perde uma carta fora do
- * proprio turno. Sem reposicao imediata essa perda nunca seria recuperada —
- * a mao encolheria a cada ataque sofrido ate o jogador nao poder mais agir.
+ * proprio turno. Sem reposicao imediata essa perda nunca seria recuperada: * a mao encolheria a cada ataque sofrido ate o jogador nao poder mais agir.
  */
 function replenish(state: GameState, id: PlayerId): [GameState, GameEvent[]] {
   const player = playerById(state, id);

@@ -11,7 +11,7 @@ const nameOf = (id: string) => (id === "p0" ? "Voce" : `Auto ${id.slice(1)}`);
 
 /**
  * O log e o prompt viraram pedacos tipados no lugar de string com markup.
- * O que importa testar e que a carta sai como `card` — porque e ela que
+ * O que importa testar e que a carta sai como `card`, porque e ela que
  * ficava ilegivel quando passava pelo pixelizador de texto.
  */
 suite("describe", () => {
@@ -101,8 +101,8 @@ suite("promptToText", () => {
       promptToText([
         { kind: "text", text: "atacado com " },
         { kind: "card", card: SPADE },
-        { kind: "text", text: " — defenda" },
+        { kind: "text", text: ": defenda" },
       ]),
-    ).toBe("atacado com 10 de espadas — defenda");
+    ).toBe("atacado com 10 de espadas: defenda");
   });
 });

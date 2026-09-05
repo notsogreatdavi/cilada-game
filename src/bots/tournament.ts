@@ -8,7 +8,7 @@ import { playerToAct, setupGame } from "../game/state";
  * Cruza niveis de bot para medir qual e mais forte.
  *
  * Existe porque "parece mais esperto" nao e medida. Se o ardiloso nao vence
- * o cauteloso aqui, a heuristica esta errada — e o numero diz isso antes de
+ * o cauteloso aqui, a heuristica esta errada, e o numero diz isso antes de
  * alguem perder uma tarde jogando contra ele.
  */
 

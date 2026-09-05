@@ -7,7 +7,7 @@ import { PALETTE } from "./palette";
  *
  * Nao mexe no material da carta: eles sao cacheados e compartilhados em
  * cardMesh, entao acender um acenderia todas. O contorno e um objeto de
- * linha filho da malha — geometria e material compartilhados, e ele some
+ * linha filho da malha: geometria e material compartilhados, e ele some
  * junto quando a mesa e reconstruida.
  */
 

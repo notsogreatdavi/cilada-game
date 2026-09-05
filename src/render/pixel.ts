@@ -81,11 +81,11 @@ export function rotate180(bitmap: Bitmap): string[] {
 }
 
 /**
- * Cria um canvas com o alisamento desligado — pixel art precisa disso.
+ * Cria um canvas com o alisamento desligado: pixel art precisa disso.
  *
  * `willReadFrequently` importa muito: sem ele o Chrome mantem o canvas na
  * GPU, e cada `getImageData` custa um readback. Medido em ~17ms por texto
- * contra ~0.3ms com a flag — a diferenca entre travar a cada jogada e nao.
+ * contra ~0.3ms com a flag: a diferenca entre travar a cada jogada e nao.
  */
 export function createPixelCanvas(width: number, height: number): {
   canvas: HTMLCanvasElement;

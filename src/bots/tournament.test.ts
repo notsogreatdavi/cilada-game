@@ -5,7 +5,7 @@ import { runMatchup } from "./tournament";
  * Trava a forca relativa dos bots.
  *
  * Sem isto, uma heuristica "que parece mais esperta" pode deixar o bot mais
- * fraco sem ninguem notar — foi exatamente o que aconteceu na primeira versao
+ * fraco sem ninguem notar: foi exatamente o que aconteceu na primeira versao
  * do ardiloso, que perdia para o cauteloso.
  */
 

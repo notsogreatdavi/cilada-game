@@ -91,7 +91,7 @@ const cache = new Map<string, HTMLCanvasElement>();
  *
  * Canvas e nao THREE.Texture de proposito: a pagina de preview nao precisa
  * carregar three.js, e a cena 3D embrulha isto em CanvasTexture com
- * NearestFilter — que e o que preserva os pixels na mesa.
+ * NearestFilter, que e o que preserva os pixels na mesa.
  */
 export function cardFaceTexture(card: Card): HTMLCanvasElement {
   const key = cardId(card);
@@ -144,7 +144,7 @@ export function cardBackTexture(): HTMLCanvasElement {
     context, 4, 4, CARD_WIDTH - 8, CARD_HEIGHT - 8, PALETTE.backField,
   );
 
-  // Fileiras alternadas, como o padrao anterior de cruzes — o que mudou e a
+  // Fileiras alternadas, como o padrao anterior de cruzes: o que mudou e a
   // forma do elemento, nao a trama.
   //
   // A guarda fica a dois tercos da altura, nao no topo: guarda alta le como
@@ -174,7 +174,7 @@ function drawCardBase(context: CanvasRenderingContext2D): void {
  * A carta de baralho repete o indice rotacionado no canto oposto, mas numa
  * fonte de 3x5 pixels a rotacao nao e reconhecivel: o 3 vira E, o 4 vira h,
  * o J vira um gancho. Um indice grande e legivel num canto so vale mais que
- * dois ilegiveis — ainda mais numa mesa 3D, onde a carta aparece pequena.
+ * dois ilegiveis: ainda mais numa mesa 3D, onde a carta aparece pequena.
  */
 function drawCorners(
   context: CanvasRenderingContext2D,
@@ -219,7 +219,7 @@ function drawFace(
   figure: Bitmap,
   color: string,
 ): void {
-  // Moldura dourada: e o que separa figura de numero num relance.
+  // Moldura dourada, e o que separa figura de numero num relance.
   const frame = { x: 14, y: 26, width: CARD_WIDTH - 28, height: CARD_HEIGHT - 40 };
   strokeRect(context, frame.x, frame.y, frame.width, frame.height, PALETTE.gold);
 

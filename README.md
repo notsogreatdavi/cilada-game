@@ -4,7 +4,7 @@ Jogo de cartas de blefe com baralho comum, jogavel no navegador. Renderizacao
 3D com three.js.
 
 O nome diz a mecanica: cada turno e uma chance de armar uma cilada para os
-outros — declarar uma carta que voce nao tem e torcer para ninguem duvidar.
+outros: declarar uma carta que voce nao tem e torcer para ninguem duvidar.
 
 ## Regras base
 
@@ -58,7 +58,7 @@ npm run dev
 
 Na tela inicial, aperte qualquer tecla e escolha quantos jogadores e quantos
 adversarios automaticos. Com mais de um humano o jogo pede o dispositivo a
-cada turno — sem isso nao existe blefe.
+cada turno: sem isso nao existe blefe.
 
 Na mesa da para clicar direto: no monte para comprar, numa carta da mao para
 agir com ela, e na mao de um oponente para escolhe-lo como alvo. Atacar por
@@ -74,7 +74,7 @@ abre o painel com as treze espadas.
 | `npm test` | Roda os testes |
 | `npm run typecheck` | So o typecheck |
 
-`/cards.html` mostra as 52 cartas e os selos usados nos avisos — e onde se
+`/cards.html` mostra as 52 cartas e os selos usados nos avisos, e onde se
 confere a arte sem abrir o jogo.
 
 ## Estrutura
@@ -89,5 +89,4 @@ src/
 ```
 
 A fronteira entre `game/` e o resto e obrigatoria: as regras precisam ser
-testaveis sem navegador. Os bots recebem `PlayerView`, nunca `GameState` —
-com a mao alheia fora do argumento, trapacear fica impossivel por construcao.
+testaveis sem navegador. Os bots recebem `PlayerView`, nunca `GameState`: com a mao alheia fora do argumento, trapacear fica impossivel por construcao.

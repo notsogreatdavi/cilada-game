@@ -16,7 +16,7 @@ import { redactEvents, type RedactedEvent } from "../game/view";
  * A sessao de jogo.
  *
  * Guarda o estado, o log e quem esta com o dispositivo. Nao sabe nada de DOM
- * nem de three.js — por isso da para testar o fluxo inteiro sem navegador.
+ * nem de three.js: por isso da para testar o fluxo inteiro sem navegador.
  */
 
 export interface SessionOptions {
@@ -119,9 +119,9 @@ export class Session {
 
   /**
    * Resolve UMA jogada automatica. Devolve false quando nao ha nenhuma
-   * pendente — a vez e de um humano, ou a partida acabou.
+   * pendente: a vez e de um humano, ou a partida acabou.
    *
-   * Uma por chamada e nao todas de uma vez: e o que permite a camada de
+   * Uma por chamada e nao todas de uma vez, e o que permite a camada de
    * apresentacao dar pausa entre elas em vez de o jogador ver tres turnos
    * resolverem num piscar.
    */

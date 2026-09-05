@@ -20,8 +20,8 @@ import {
 /**
  * Monta a mesa a partir de um `PlayerView`.
  *
- * Le a view e nunca o `GameState`: e a mesma barreira que o harness provou.
- * Se um dado nao esta na view, nao ha como desenha-lo — o compilador impede.
+ * Le a view e nunca o `GameState`, e a mesma barreira que o harness provou.
+ * Se um dado nao esta na view, nao ha como desenha-lo: o compilador impede.
  */
 
 const OPPONENT_FAN_SCALE = 0.42;

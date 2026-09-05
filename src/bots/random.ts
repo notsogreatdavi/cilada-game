@@ -7,7 +7,7 @@ import type { Bot } from "./types";
  * Escolhe uma acao legal ao acaso.
  *
  * Nao avalia nada: blefa por acidente e desafia por acidente. Serve como
- * nivel facil e como base de comparacao — um bot que nao ganha deste nao
+ * nivel facil e como base de comparacao: um bot que nao ganha deste nao
  * esta pensando.
  */
 export const randomBot: Bot = {

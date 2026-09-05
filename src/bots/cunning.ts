@@ -52,7 +52,7 @@ function defenseChoice(view: PlayerView, legal: readonly Action[]): Action | nul
   const lastChip = view.you.chips <= 1;
 
   // Defender com copas anula o ataque E repoe a carta: nunca custa ficha.
-  // Aceitar o golpe tendo copas na mao e perder ficha de graca — o torneio
+  // Aceitar o golpe tendo copas na mao e perder ficha de graca: o torneio
   // mostrou que era isso que segurava este bot atras do cauteloso.
   if (defend) return defend;
 
@@ -67,7 +67,7 @@ function defenseChoice(view: PlayerView, legal: readonly Action[]): Action | nul
 
 /**
  * Ataque honesto sempre que houver espada; blefe so quando o premio paga o
- * risco — ou seja, quando derruba alguem.
+ * risco, ou seja, quando derruba alguem.
  *
  * O torneio mostrou que blefar por falta de espada e ruim: perde-se ficha
  * para quem acusa com prova, e roubar ou trocar teria sido de graca. Blefar

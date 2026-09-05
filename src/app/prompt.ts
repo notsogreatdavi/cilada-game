@@ -4,7 +4,7 @@ import type { Card } from "../game/cards";
  * O aviso da vez, em pedacos tipados.
  *
  * Antes era uma string com markup desfeita por regex. Inserir cartas ali
- * exigiria um segundo marcador e uma regex maior — trocar por tipo faz o
+ * exigiria um segundo marcador e uma regex maior: trocar por tipo faz o
  * compilador cobrar o tratamento de cada caso e dispensa o parsing.
  */
 export type PromptPart =

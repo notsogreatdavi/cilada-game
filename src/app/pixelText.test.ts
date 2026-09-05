@@ -3,8 +3,8 @@ import { cacheKey, parseColor } from "./pixelText";
 
 /**
  * O desenho em si depende de CanvasRenderingContext2D, que nao existe no
- * Vitest sem jsdom + node-canvas. Aqui ficam as partes puras — a chave de
- * cache e a conversao de cor — que sao onde os erros silenciosos moram.
+ * Vitest sem jsdom + node-canvas. Aqui ficam as partes puras: a chave de
+ * cache e a conversao de cor, que sao onde os erros silenciosos moram.
  */
 
 describe("cacheKey", () => {

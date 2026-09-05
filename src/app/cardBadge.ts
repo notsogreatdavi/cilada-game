@@ -7,7 +7,7 @@ import { bitmapSize, createPixelCanvas, drawBitmap } from "../render/pixel";
  * Selo de carta: valor e naipe nos mesmos glifos das cartas.
  *
  * O texto pixelizado limiariza um caractere Unicode, e em 10px o naipe vira
- * mancha — foi o que deixou "atacado com 10♦" ilegivel. Aqui a nitidez vem
+ * mancha: foi o que deixou "atacado com 10♦" ilegivel. Aqui a nitidez vem
  * do bitmap desenhado a mao, entao nao depende de limiar nenhum.
  */
 

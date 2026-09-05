@@ -30,7 +30,7 @@ export class Director {
 
   constructor(private readonly hooks: DirectorHooks) {}
 
-  /** True enquanto ha animacao pendente — a entrada deve ficar travada. */
+  /** True enquanto ha animacao pendente: a entrada deve ficar travada. */
   get busy(): boolean {
     return this.running;
   }
@@ -55,7 +55,7 @@ export class Director {
       return;
     }
 
-    // Fila vazia: ou o proximo bot joga, ou a vez voltou a um humano.
+    // Fila vazia, ou o proximo bot joga, ou a vez voltou a um humano.
     if (this.hooks.step()) {
       this.pull();
       this.wait = BOT_PAUSE;

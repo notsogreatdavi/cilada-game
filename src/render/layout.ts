@@ -65,7 +65,7 @@ export interface CardSlot {
 /**
  * Leque da mao: cartas lado a lado, levemente rotacionadas e arqueadas.
  *
- * Uma carta sozinha fica reta no centro — sem isso o leque de um elemento
+ * Uma carta sozinha fica reta no centro: sem isso o leque de um elemento
  * apareceria torto.
  */
 export function fanLayout(count: number): CardSlot[] {
@@ -101,7 +101,7 @@ const FELT_CLEARANCE = 0.03;
  *
  * A carta gira em torno do proprio centro, entao inclina-la afunda a metade
  * de baixo. Sem levantar por essa mesma medida, o plano do feltro corta a
- * carta ao meio — e o corte, sendo reto, passa facil por borda da carta.
+ * carta ao meio, e o corte, sendo reto, passa facil por borda da carta.
  */
 export function handRestHeight(
   tilt = HAND_TILT,

@@ -35,7 +35,7 @@ export interface GameState {
   deck: Card[];
   discard: Card[];
   /**
-   * Cartas gastas viradas para baixo — hoje so a copas usada em defesa.
+   * Cartas gastas viradas para baixo: hoje so a copas usada em defesa.
    * Ficam fora do descarte publico para que ninguem descubra qual foi,
    * mas voltam ao monte no reembaralhamento: seguem no jogo.
    */

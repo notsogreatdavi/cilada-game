@@ -49,7 +49,7 @@ function provenChallenge(view: PlayerView, legal: readonly Action[]): Action | n
 }
 
 /**
- * Sem prova, prefere gastar copas a perder ficha — e aceita o golpe se nao
+ * Sem prova, prefere gastar copas a perder ficha, e aceita o golpe se nao
  * tiver copas, em vez de acusar no escuro.
  */
 function safeDefense(view: PlayerView, legal: readonly Action[]): Action | null {

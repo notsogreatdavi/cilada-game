@@ -91,7 +91,7 @@ export function chipElement(alive: boolean, scale = 3): HTMLElement {
  * Pilhas de monte e descarte.
  *
  * Os dois sao a mesma pilha de tres cartas; o que muda e a FACE da carta de
- * cima — fechada no monte, virada no descarte. E exatamente o que distingue
+ * cima: fechada no monte, virada no descarte. E exatamente o que distingue
  * as duas na mesa, entao o icone nao precisa de legenda.
  */
 const PILE_SIZE = 16;

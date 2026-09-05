@@ -46,7 +46,7 @@ export class Overlay {
   /**
    * Tela de atracao: so o letreiro e o convite.
    *
-   * Qualquer tecla ou clique passa adiante — e a convencao que a propria
+   * Qualquer tecla ou clique passa adiante, e a convencao que a propria
    * frase promete. O mesmo gesto destrava o audio, que a politica de
    * autoplay exige.
    */
@@ -129,7 +129,7 @@ export class Overlay {
 
   /**
    * As 13 espadas. As que o jogador nao tem ficam apagadas mas continuam
-   * clicaveis — declarar uma delas e exatamente o blefe.
+   * clicaveis: declarar uma delas e exatamente o blefe.
    */
   declareAttack(
     targetName: string,
@@ -162,7 +162,7 @@ export class Overlay {
 
     screen.append(row);
     screen.append(
-      body("as apagadas voce nao tem — declarar uma e blefar"),
+      body("as apagadas voce nao tem: declarar uma e blefar"),
       pixelButton("voltar", onCancel),
     );
 

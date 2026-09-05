@@ -49,7 +49,7 @@ function turnActions(state: GameState, playerId: PlayerId): Action[] {
     }
   }
 
-  // Paus, ouros e copas exigem a carta real — o motor e o arbitro.
+  // Paus, ouros e copas exigem a carta real: o motor e o arbitro.
   for (const target of targets) {
     for (const card of player.hand) {
       if (card.suit === "clubs") actions.push({ type: "steal", target, card });

@@ -5,7 +5,7 @@ import { createPixelCanvas } from "../render/pixel";
  *
  * Canvas 2D sempre suaviza texto, entao apenas escalar daria borrao. A saida
  * e limiarizar: desenha em resolucao baixa, le os pixels e converte todo
- * alpha acima de um limite em cor solida — o antialiasing some e sobra
+ * alpha acima de um limite em cor solida: o antialiasing some e sobra
  * bitmap limpo.
  *
  * Resolve acentos e texto dinamico de graca, que era o que inviabilizava

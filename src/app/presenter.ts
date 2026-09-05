@@ -15,7 +15,7 @@ import { card as cardPart, text } from "./prompt";
 /**
  * Traduz cada evento numa animacao, num som e num aviso.
  *
- * Devolve quantos segundos segurar antes do proximo evento — e assim que o
+ * Devolve quantos segundos segurar antes do proximo evento, e assim que o
  * director sabe dar peso a revelacao de um blefe e passar rapido por uma
  * compra de rotina.
  */

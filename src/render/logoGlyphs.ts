@@ -3,7 +3,7 @@ import type { Bitmap } from "./pixel";
 /**
  * Letras do letreiro, desenhadas a mao.
  *
- * `pixelText` limiariza a fonte do sistema — otimo para texto corrido, mas
+ * `pixelText` limiariza a fonte do sistema: otimo para texto corrido, mas
  * um logo feito assim seria so "texto grande", com a forma das letras vinda
  * da fonte. Sao apenas 8 glifos para "CILADA GAME", entao desenhar se paga:
  * foi o alfabeto completo com acentos, de 50 glifos, que nao se pagava.

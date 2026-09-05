@@ -7,7 +7,7 @@ import { PALETTE } from "./palette";
 /**
  * A carta como caixa fina, nao como plano.
  *
- * A espessura da borda visivel e sombra projetada — e o que separa "carta
+ * A espessura da borda visivel e sombra projetada, e o que separa "carta
  * sobre a mesa" de "adesivo colado no chao".
  */
 
@@ -24,7 +24,7 @@ export function configureTextures(renderer: THREE.WebGLRenderer): void {
 }
 
 /**
- * NearestFilter na ampliacao preserva os pixels — e o ponto de toda a arte.
+ * NearestFilter na ampliacao preserva os pixels, e o ponto de toda a arte.
  * Na minificacao ele serrilharia feio nas cartas distantes dos oponentes,
  * entao ali entra mipmap, que nao custa nitidez de perto.
  */
