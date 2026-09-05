@@ -1,6 +1,7 @@
 import { cardBadgeElement } from "./cardBadge";
 import { element } from "./dom";
 import { pixelTextElement } from "./pixelText";
+import { TYPE } from "./hud";
 import { promptToText, type PromptPart } from "./prompt";
 import { PALETTE } from "../render/palette";
 
@@ -37,7 +38,7 @@ export class Banner {
         part.kind === "card"
           ? cardBadgeElement(part.card, 3)
           : pixelTextElement(part.text, {
-              size: 11,
+              size: TYPE.loud,
               color: part.kind === "highlight" ? PALETTE.gold : PALETTE.cardFace,
               bold: part.kind === "highlight",
             }),

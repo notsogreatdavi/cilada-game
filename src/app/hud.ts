@@ -101,9 +101,9 @@ export class Hud {
       if (opponent.eliminated) card.classList.add("out");
 
       card.append(
-        pixelTextElement(opponent.name, { size: 9, color: PALETTE.cardFace, bold: true }),
+        pixelTextElement(opponent.name, { size: TYPE.body, color: PALETTE.cardFace, bold: true }),
         chipRow(opponent.chips),
-        pixelTextElement(`${opponent.handSize} cartas`, { size: 8, color: "#9a9aa8" }),
+        pixelTextElement(`${opponent.handSize} cartas`, { size: TYPE.small, color: "#9a9aa8" }),
       );
 
       if (targets.has(opponent.id)) {
@@ -124,7 +124,7 @@ export class Hud {
     );
 
     this.you.replaceChildren(
-      pixelTextElement(view.you.name, { size: 10, color: PALETTE.gold, bold: true }),
+      pixelTextElement(view.you.name, { size: TYPE.body, color: PALETTE.gold, bold: true }),
       chipRow(view.you.chips),
       pileCounts(view.deckSize, view.discard.length),
       menu,
@@ -137,7 +137,7 @@ export class Hud {
     for (const spec of buttons) {
       const node = button("", () => this.callbacks.onAction(spec.action), spec.style ?? "");
       node.append(
-        pixelTextElement(spec.label, { size: 9, color: PALETTE.cardFace }),
+        pixelTextElement(spec.label, { size: TYPE.body, color: PALETTE.cardFace }),
       );
       node.disabled = !spec.enabled;
       if (spec.title) node.title = spec.title;
@@ -161,7 +161,7 @@ export class Hud {
         line.append(
           part.kind === "card"
             ? cardBadgeElement(part.card, 2)
-            : pixelTextElement(part.text, { size: 8, color }),
+            : pixelTextElement(part.text, { size: TYPE.small, color }),
         );
       }
 
@@ -172,10 +172,26 @@ export class Hud {
 
 const LOG_LINES = 14;
 
+/**
+ * A escala de texto, em px de origem antes da escala inteira.
+ *
+ * Eram cinco tamanhos escolhidos caso a caso — 8, 9, 10, 11 e 12. O 10
+ * colidia com o corpo e o 12 so aparecia num titulo que o letreiro ja
+ * resolve, entao os dois sairam.
+ */
+export const TYPE = {
+  /** Banner e prompt: o que decide a jogada. */
+  loud: 11,
+  /** Botoes, nomes, instrucoes. */
+  body: 9,
+  /** Log e metadados. */
+  small: 8,
+} as const;
+
 /** Estes dois tinham ficado com texto comum enquanto o resto virou pixel. */
 function smallButton(label: string, onClick: () => void): HTMLButtonElement {
   const node = button("", onClick);
-  node.append(pixelTextElement(label, { size: 8, color: PALETTE.cardFace }));
+  node.append(pixelTextElement(label, { size: TYPE.small, color: PALETTE.cardFace }));
   return node;
 }
 
@@ -187,7 +203,7 @@ function pileCounts(deck: number, discard: number): HTMLElement {
     const group = element("div", "pile");
     group.append(
       pileElement(kind, 2),
-      pixelTextElement(String(count), { size: 8, color: "#9a9aa8" }),
+      pixelTextElement(String(count), { size: TYPE.small, color: "#9a9aa8" }),
     );
     row.append(group);
   }
@@ -229,10 +245,10 @@ function promptElement(part: PromptPart): HTMLElement {
       return cardBadgeElement(part.card, 3);
     case "highlight":
       return pixelTextElement(part.text, {
-        size: 10, color: PALETTE.gold, bold: true,
+        size: TYPE.loud, color: PALETTE.gold, bold: true,
       });
     case "text":
-      return pixelTextElement(part.text, { size: 10, color: PALETTE.cardFace });
+      return pixelTextElement(part.text, { size: TYPE.loud, color: PALETTE.cardFace });
   }
 }
 

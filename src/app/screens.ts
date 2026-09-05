@@ -5,18 +5,19 @@ import { button, element } from "./dom";
 import { decorationCards, titleSign } from "./logo";
 import { markElement } from "./mark";
 import { pixelTextElement } from "./pixelText";
+import { TYPE } from "./hud";
 import { PALETTE } from "../render/palette";
 
 const title = (text: string) =>
-  pixelTextElement(text, { size: 12, color: PALETTE.gold, bold: true, scale: 2 });
+  pixelTextElement(text, { size: TYPE.loud, color: PALETTE.gold, bold: true, scale: 2 });
 const body = (text: string) =>
-  pixelTextElement(text, { size: 9, color: "#9a9aa8" });
+  pixelTextElement(text, { size: TYPE.body, color: "#9a9aa8" });
 const label = (text: string) =>
-  pixelTextElement(text, { size: 9, color: PALETTE.cardFace });
+  pixelTextElement(text, { size: TYPE.body, color: PALETTE.cardFace });
 
 function pixelButton(text: string, onClick: () => void, className = "") {
   const node = button("", onClick, className);
-  node.append(pixelTextElement(text, { size: 9, color: PALETTE.cardFace }));
+  node.append(pixelTextElement(text, { size: TYPE.body, color: PALETTE.cardFace }));
   return node;
 }
 
@@ -60,7 +61,7 @@ export class Overlay {
 
     const press = element("div", "press-start");
     press.append(pixelTextElement("PRESS START", {
-      size: 11, color: PALETTE.gold, bold: true,
+      size: TYPE.loud, color: PALETTE.gold, bold: true,
     }));
     screen.append(press);
 
@@ -149,7 +150,7 @@ export class Overlay {
       const node = element("div", `spade ${held ? "" : "missing"}`);
       node.append(
         pixelTextElement(`${rank}♠`, {
-          size: 10,
+          size: TYPE.body,
           color: held ? PALETTE.ink : "#5a5a63",
           bold: held,
         }),
