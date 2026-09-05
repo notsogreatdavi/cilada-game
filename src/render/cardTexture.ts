@@ -111,6 +111,26 @@ export function cardFaceTexture(card: Card): HTMLCanvasElement {
 
 let backCache: HTMLCanvasElement | null = null;
 
+/**
+ * Uma lamina de 5x10, o elemento que se repete no verso.
+ *
+ * Uma cruz com a haste mais longa e a ponta afiada ja e um punhal: o padrao
+ * mantem a densidade de um verso de baralho classico e, de perto, cada marca
+ * tem punho, guarda e ponta.
+ */
+const BLADE: Bitmap = [
+  "..X..",
+  "..X..",
+  ".XXX.",
+  ".XXX.",
+  "XXXXX",
+  "..X..",
+  ".XXX.",
+];
+
+const BLADE_STEP_X = 13;
+const BLADE_STEP_Y = 13;
+
 export function cardBackTexture(): HTMLCanvasElement {
   if (backCache) return backCache;
 
@@ -124,13 +144,16 @@ export function cardBackTexture(): HTMLCanvasElement {
     context, 4, 4, CARD_WIDTH - 8, CARD_HEIGHT - 8, PALETTE.backField,
   );
 
-  // Losangos alternados: legivel de longe e nao deixa adivinhar a face.
-  context.fillStyle = PALETTE.backPattern;
-  for (let y = 8; y < CARD_HEIGHT - 8; y += 8) {
-    for (let x = 8; x < CARD_WIDTH - 8; x += 8) {
-      const offset = ((y / 8) % 2) * 4;
-      context.fillRect(x + offset - 1, y + 3, 3, 1);
-      context.fillRect(x + offset, y + 2, 1, 3);
+  // Fileiras alternadas, como o padrao anterior de cruzes — o que mudou e a
+  // forma do elemento, nao a trama.
+  //
+  // A guarda fica a dois tercos da altura, nao no topo: guarda alta le como
+  // cruz crista, guarda baixa com pomo le como punhal.
+  for (let row = 0, y = 8; y < CARD_HEIGHT - 12; y += BLADE_STEP_Y, row++) {
+    const offset = row % 2 === 0 ? 0 : Math.floor(BLADE_STEP_X / 2);
+
+    for (let x = 8 + offset; x < CARD_WIDTH - 11; x += BLADE_STEP_X) {
+      drawBitmap(context, BLADE, x, y, PALETTE.backPattern);
     }
   }
 
