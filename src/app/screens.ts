@@ -2,6 +2,7 @@ import { BOT_LEVELS, type BotLevel } from "../bots";
 import { RANKS, type Card } from "../game/cards";
 import { MAX_PLAYERS, MIN_PLAYERS } from "../game/state";
 import { button, element } from "./dom";
+import { decorationCards, titleSign } from "./logo";
 import { pixelTextElement } from "./pixelText";
 import { PALETTE } from "../render/palette";
 
@@ -41,15 +42,24 @@ export class Overlay {
   }
 
   setup(onStart: (choice: SetupChoice) => void): void {
-    const screen = element("div", "screen");
-    screen.append(title("Card Game"), body("jogo de blefe com baralho comum"));
+    // As cartas ficam FORA do painel: o clip-path do canto em degrau corta
+    // tudo que e filho, e elas precisam transbordar para os lados.
+    const stage = element("div", "menu-stage");
+    stage.append(...decorationCards());
+
+    const screen = element("div", "screen menu");
+    screen.append(titleSign());
+    screen.append(body("um jogo de blefe com baralho comum"));
 
     const players = numberField("jogadores", MIN_PLAYERS, MAX_PLAYERS, 3);
     const automatic = numberField("automaticos", 0, MAX_PLAYERS - 1, 2);
     const level = levelField();
     const seed = numberField("seed", 1, 99999, 1);
 
-    screen.append(players.label, automatic.label, level.label, seed.label);
+    const fields = element("div", "menu-fields");
+    fields.append(players.label, automatic.label, level.label, seed.label);
+    screen.append(fields);
+
     screen.append(
       pixelButton("comecar", () => {
         const count = players.value();
@@ -63,7 +73,8 @@ export class Overlay {
       }, "primary"),
     );
 
-    this.show(screen);
+    stage.append(screen);
+    this.show(stage);
   }
 
   /** Sem esta tela nao existe hotseat: todos veriam a mao de todos. */

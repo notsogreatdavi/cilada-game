@@ -232,7 +232,8 @@ button.danger {
   display: none;
   align-items: center;
   justify-content: center;
-  background: rgba(18, 18, 26, .88);
+  /* Escurece o suficiente para o painel ler, sem esconder a mesa atras. */
+  background: rgba(18, 18, 26, .72);
   z-index: 10;
 }
 #overlay.open { display: flex; }
@@ -332,3 +333,58 @@ select {
 }
 
 #hud.busy #prompt { opacity: .5; }
+
+/* --- menu inicial --------------------------------------------------------- */
+
+.logo,
+.logo-word,
+.logo-card {
+  image-rendering: pixelated;
+  display: block;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  margin-bottom: .3rem;
+}
+
+.menu-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu {
+  position: relative;
+  padding: 2.6rem 3.4rem 2.2rem;
+  gap: .9rem;
+  /* Opaco de proposito: a mesa aparece em volta, nao atras dos campos. */
+  background-color: #1c1c26;
+}
+
+.menu-fields {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  width: 100%;
+  max-width: 18rem;
+  margin: .4rem 0 .2rem;
+}
+
+/* Cartas soltas nos cantos, viradas como se tivessem sido jogadas ali. */
+.logo-card {
+  position: absolute;
+  width: 71px;
+  height: 95px;
+  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, .55));
+  pointer-events: none;
+}
+
+.logo-card.top-left { top: -1.8rem; left: -4.2rem; transform: rotate(-16deg); }
+.logo-card.top-right { top: -2.4rem; right: -4rem; transform: rotate(11deg); }
+.logo-card.bottom-left { bottom: -2rem; left: -4.6rem; transform: rotate(9deg); }
+.logo-card.bottom-right { bottom: -1.6rem; right: -4.4rem; transform: rotate(-13deg); }
