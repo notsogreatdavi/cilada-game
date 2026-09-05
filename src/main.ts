@@ -118,8 +118,6 @@ function startGame(choice: SetupChoice): void {
       .map((id) => [id, choice.level]),
   );
 
-  audio.unlock();
-
   session = new Session({ names, automatic, seed: choice.seed });
   pending = { kind: "none" };
   director.reset();
@@ -127,6 +125,7 @@ function startGame(choice: SetupChoice): void {
   overlay.close();
   banner.hide();
   setBusyStyle(false);
+  setHudVisible(true);
   drawHud();
   runDirector(session.actor);
 }
@@ -139,8 +138,28 @@ function startGame(choice: SetupChoice): void {
  * vez de esconder — e e substituida assim que a partida real comeca.
  */
 function showMenu(): void {
+  session = null;
+  setHudVisible(false);
   drawDemoTable();
-  overlay.setup(startGame);
+  overlay.attract(showOptions);
+}
+
+function showOptions(): void {
+  // O primeiro gesto do jogador ja destrava o audio: a politica de autoplay
+  // exige um, e aqui ele acontece antes de a partida comecar.
+  audio.unlock();
+  overlay.options(startGame, showMenu);
+}
+
+/**
+ * O HUD so existe durante a partida.
+ *
+ * Fora dela os paineis ficavam desenhados e vazios — retangulos pretos sobre
+ * o menu. Um painel sem conteudo nao deveria existir, nao apenas estar
+ * transparente.
+ */
+function setHudVisible(visible: boolean): void {
+  hudRoot.classList.toggle("hidden", !visible);
 }
 
 function drawDemoTable(): void {
@@ -180,7 +199,10 @@ function refresh(): void {
 
   if (session.finished) {
     const winner = session.winner;
-    if (winner) overlay.gameOver(session.nameOf(winner), showMenu);
+    if (winner) {
+      setHudVisible(false);
+      overlay.gameOver(session.nameOf(winner), showMenu);
+    }
     return;
   }
 

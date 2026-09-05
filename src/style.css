@@ -49,6 +49,10 @@ body {
 
 #hud > * { pointer-events: auto; }
 
+/* Fora da partida o HUD nao existe: paineis vazios viravam retangulos
+   pretos sobre o menu. */
+#hud.hidden { display: none; }
+
 /* --- imagens de pixel ----------------------------------------------------- */
 
 .pixel-text,
@@ -268,6 +272,9 @@ select {
   width: 7rem;
 }
 
+/* Cabe "ardiloso" inteiro; com 7rem o texto era cortado. */
+select { width: 9rem; }
+
 /* --- painel de declaracao de ataque --------------------------------------- */
 
 #spades { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: .6rem 0; }
@@ -388,3 +395,27 @@ select {
 .logo-card.top-right { top: -2.4rem; right: -4rem; transform: rotate(11deg); }
 .logo-card.bottom-left { bottom: -2rem; left: -4.6rem; transform: rotate(9deg); }
 .logo-card.bottom-right { bottom: -1.6rem; right: -4.4rem; transform: rotate(-13deg); }
+
+/* --- tela de atracao ------------------------------------------------------ */
+
+.attract { padding: 3rem 4rem 2.6rem; gap: 1.2rem; }
+
+.press-start {
+  margin-top: .6rem;
+  /* Corte seco, sem fade: transicao suave nao combina com pixel art. */
+  animation: blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+/* Halo dourado em blocos solidos, nao desfoque. */
+.logo .logo-word:first-child {
+  filter:
+    drop-shadow(0 -2px 0 rgba(232, 184, 75, .3))
+    drop-shadow(0 2px 0 rgba(232, 184, 75, .3))
+    drop-shadow(-2px 0 0 rgba(232, 184, 75, .3))
+    drop-shadow(2px 0 0 rgba(232, 184, 75, .3));
+}
