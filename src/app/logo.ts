@@ -84,11 +84,11 @@ function wordElement(word: string, scale: number, color: string, shadow: string)
   return image;
 }
 
-export function titleSign(): HTMLElement {
+export function titleSign(scale = 6): HTMLElement {
   const sign = element("div", "logo");
   sign.append(
-    wordElement("CILADA", 6, PALETTE.gold, "#7a5c14"),
-    wordElement("GAME", 3, PALETTE.cardFace, "#5a5348"),
+    wordElement("CILADA", scale, PALETTE.gold, "#7a5c14"),
+    wordElement("GAME", Math.max(2, Math.round(scale / 2)), PALETTE.cardFace, "#5a5348"),
   );
 
   return sign;

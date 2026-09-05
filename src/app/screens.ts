@@ -41,15 +41,48 @@ export class Overlay {
     this.root.classList.add("open");
   }
 
-  setup(onStart: (choice: SetupChoice) => void): void {
+  /**
+   * Tela de atracao: so o letreiro e o convite.
+   *
+   * Qualquer tecla ou clique passa adiante — e a convencao que a propria
+   * frase promete. O mesmo gesto destrava o audio, que a politica de
+   * autoplay exige.
+   */
+  attract(onStart: () => void): void {
+    const stage = element("div", "menu-stage");
+    stage.append(...decorationCards());
+
+    const screen = element("div", "screen menu attract");
+    screen.append(titleSign(6));
+    screen.append(body("um jogo de blefe com baralho comum"));
+
+    const press = element("div", "press-start");
+    press.append(pixelTextElement("PRESS START", {
+      size: 11, color: PALETTE.gold, bold: true,
+    }));
+    screen.append(press);
+
+    // Escuta uma vez so: o listener se remove ao disparar.
+    const trigger = () => {
+      window.removeEventListener("keydown", trigger);
+      window.removeEventListener("pointerdown", trigger);
+      onStart();
+    };
+    window.addEventListener("keydown", trigger);
+    window.addEventListener("pointerdown", trigger);
+
+    stage.append(screen);
+    this.show(stage);
+  }
+
+  options(onStart: (choice: SetupChoice) => void, onBack: () => void): void {
     // As cartas ficam FORA do painel: o clip-path do canto em degrau corta
     // tudo que e filho, e elas precisam transbordar para os lados.
     const stage = element("div", "menu-stage");
     stage.append(...decorationCards());
 
     const screen = element("div", "screen menu");
-    screen.append(titleSign());
-    screen.append(body("um jogo de blefe com baralho comum"));
+    screen.append(titleSign(3));
 
     const players = numberField("jogadores", MIN_PLAYERS, MAX_PLAYERS, 3);
     const automatic = numberField("automaticos", 0, MAX_PLAYERS - 1, 2);
@@ -61,7 +94,7 @@ export class Overlay {
     screen.append(fields);
 
     screen.append(
-      pixelButton("comecar", () => {
+      pixelButton("JOGAR", () => {
         const count = players.value();
         onStart({
           players: count,
@@ -72,6 +105,8 @@ export class Overlay {
         });
       }, "primary"),
     );
+
+    screen.append(pixelButton("voltar", onBack));
 
     stage.append(screen);
     this.show(stage);
