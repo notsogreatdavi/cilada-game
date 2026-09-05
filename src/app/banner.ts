@@ -11,7 +11,7 @@ import { PALETTE } from "../render/palette";
  * ela e o clima. Aqui ela ocupa o centro da tela.
  */
 
-export type BannerTone = "neutral" | "bluff" | "truth";
+export type BannerTone = "neutral" | "bluff" | "truth" | "defence";
 
 export class Banner {
   private readonly node = element("div", "banner");

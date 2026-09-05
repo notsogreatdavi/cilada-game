@@ -9,6 +9,8 @@
   --red: #d1344a;
   --blue: #2b4c9b;
   --gold: #e8b84b;
+  --blue-light: #7fa8d8;
+  --blue-shade: #1a2f60;
 
   --panel: #232330;
   --panel-light: #3a3a4a;
@@ -213,6 +215,14 @@ button.danger {
     inset -2px -2px 0 #7a1f2b;
 }
 
+/* Defender e a unica acao que anula sem ferir ninguem — e tem cor propria. */
+button.defence {
+  color: var(--blue-light);
+  box-shadow:
+    inset 2px 2px 0 var(--blue),
+    inset -2px -2px 0 var(--blue-shade);
+}
+
 /* --- log ------------------------------------------------------------------ */
 
 #log {
@@ -329,6 +339,7 @@ select { width: 9rem; }
 #banner.visible { opacity: 1; transform: translate(-50%, 0); }
 #banner.bluff { box-shadow: inset 2px 2px 0 var(--red), inset -2px -2px 0 #7a1f2b; }
 #banner.truth { box-shadow: inset 2px 2px 0 var(--gold), inset -2px -2px 0 #8a6a1f; }
+#banner.defence { box-shadow: inset 2px 2px 0 var(--blue), inset -2px -2px 0 var(--blue-shade); }
 
 /* --- entrada travada durante a animacao ----------------------------------- */
 

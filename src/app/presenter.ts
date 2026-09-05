@@ -80,9 +80,10 @@ export class Presenter {
 
       case "defended":
         this.deps.audio.play("card");
-        this.deps.banner.show([
-          text(`${this.deps.nameOf(event.player)} defendeu com copas`),
-        ]);
+        this.deps.banner.show(
+          [text(`${this.deps.nameOf(event.player)} defendeu com copas`)],
+          "defence",
+        );
         this.deps.flights.fly({
           from: this.seatOf(event.player),
           to: above(CENTRE),

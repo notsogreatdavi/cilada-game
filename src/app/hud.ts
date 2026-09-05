@@ -46,7 +46,7 @@ export interface HudButton {
   label: string;
   action: HudAction;
   enabled: boolean;
-  style?: "primary" | "danger";
+  style?: "primary" | "danger" | "defence";
   title?: string;
 }
 
@@ -200,6 +200,8 @@ function logColor(event: RedactedEvent): string {
       return PALETTE.gold;
     case "gameOver":
       return PALETTE.gold;
+    case "defended":
+      return "#7fa8d8";
     case "chipLost":
     case "eliminated":
       return PALETTE.red;

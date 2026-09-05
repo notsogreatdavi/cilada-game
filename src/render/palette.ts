@@ -14,8 +14,12 @@ export const PALETTE = {
   cardEdge: "#c9bfa4",
   ink: "#1a1a24",
 
+  /** Perda e mentira: ficha perdida, blefe pego, copas e ouros. */
   red: "#d1344a",
+  /** Defesa: a unica jogada que anula sem ferir ninguem. */
   blue: "#2b4c9b",
+  blueShade: "#1a2f60",
+  /** Valor e escolha: fichas, o que e clicavel, a verdade revelada. */
   gold: "#e8b84b",
 
   backField: "#b02a3c",
