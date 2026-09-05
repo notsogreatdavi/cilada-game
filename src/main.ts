@@ -2,7 +2,11 @@ import * as THREE from "three";
 import { cardId, type Card } from "./game/cards";
 import type { PlayerId } from "./game/state";
 import { viewFor } from "./game/view";
-import type { BotLevel } from "./bots";
+import { chooseActionFor, type BotLevel } from "./bots";
+import { randomBot } from "./bots/random";
+import { applyAction } from "./game/reducer";
+import { seedRng } from "./game/rng";
+import { playerToAct, setupGame, type GameState } from "./game/state";
 import { Audio } from "./app/audio";
 import { feltTextureUrl } from "./app/sprites";
 import { Banner } from "./app/banner";
@@ -127,13 +131,56 @@ function startGame(choice: SetupChoice): void {
   runDirector(session.actor);
 }
 
+/**
+ * Abre o menu com uma mesa de demonstracao por tras.
+ *
+ * A cena ja e renderizada a cada frame de qualquer forma; sem isto ela ficaria
+ * vazia e coberta. Uma partida de exemplo do proprio motor promete o jogo em
+ * vez de esconder — e e substituida assim que a partida real comeca.
+ */
+function showMenu(): void {
+  drawDemoTable();
+  overlay.setup(startGame);
+}
+
+function drawDemoTable(): void {
+  const demo = playedOutDemo();
+  const view = viewFor(demo, "p0");
+
+  if (tableGroup) scene.scene.remove(tableGroup);
+  const built = buildTable(view, NOTHING);
+  tableGroup = built.root;
+  scene.scene.add(tableGroup);
+
+  // Nada e clicavel no menu: quem manda ali e o overlay.
+  picker = null;
+  handMeshes = [];
+}
+
+/** Uma partida levada a meio caminho, so para a mesa ter o que mostrar. */
+function playedOutDemo(): GameState {
+  let state = setupGame(["Voce", "Bia", "Caio"], 7);
+  let rng = seedRng(7);
+
+  for (let i = 0; i < 8; i++) {
+    const actor = playerToAct(state);
+    if (!actor || state.phase.kind === "gameOver") break;
+
+    const [action, next] = chooseActionFor(randomBot, state, actor, rng);
+    rng = next;
+    state = applyAction(state, action).state;
+  }
+
+  return state;
+}
+
 /** Chamado quando a fila de animacao esvazia: e quando a tela pode mudar. */
 function refresh(): void {
   if (!session) return;
 
   if (session.finished) {
     const winner = session.winner;
-    if (winner) overlay.gameOver(session.nameOf(winner), () => overlay.setup(startGame));
+    if (winner) overlay.gameOver(session.nameOf(winner), showMenu);
     return;
   }
 
@@ -294,7 +341,7 @@ function runAction(action: HudAction): void {
     case "restart":
       director.reset();
       setBusyStyle(false);
-      return overlay.setup(startGame);
+      return showMenu();
   }
 }
 
@@ -464,4 +511,4 @@ function renderLoop(): void {
 }
 
 renderLoop();
-overlay.setup(startGame);
+showMenu();
