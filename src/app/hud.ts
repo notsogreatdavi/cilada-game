@@ -6,7 +6,7 @@ import { button, element } from "./dom";
 import { cardBadgeElement } from "./cardBadge";
 import { pixelTextElement } from "./pixelText";
 import { card, promptToText, text, type PromptPart } from "./prompt";
-import { chipElement } from "./sprites";
+import { chipElement, pileElement } from "./sprites";
 
 /**
  * Interface 2D sobre a cena.
@@ -126,10 +126,7 @@ export class Hud {
     this.you.replaceChildren(
       pixelTextElement(view.you.name, { size: 10, color: PALETTE.gold, bold: true }),
       chipRow(view.you.chips),
-      pixelTextElement(
-        `monte ${view.deckSize} · descarte ${view.discard.length}`,
-        { size: 8, color: "#9a9aa8" },
-      ),
+      pileCounts(view.deckSize, view.discard.length),
       menu,
     );
   }
@@ -180,6 +177,22 @@ function smallButton(label: string, onClick: () => void): HTMLButtonElement {
   const node = button("", onClick);
   node.append(pixelTextElement(label, { size: 8, color: PALETTE.cardFace }));
   return node;
+}
+
+/** Icone mais numero le mais rapido de relance — e relance e o que se tem. */
+function pileCounts(deck: number, discard: number): HTMLElement {
+  const row = element("div", "piles");
+
+  for (const [kind, count] of [["deck", deck], ["discard", discard]] as const) {
+    const group = element("div", "pile");
+    group.append(
+      pileElement(kind, 2),
+      pixelTextElement(String(count), { size: 8, color: "#9a9aa8" }),
+    );
+    row.append(group);
+  }
+
+  return row;
 }
 
 function chipRow(count: number, total = 3): HTMLElement {
