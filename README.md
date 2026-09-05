@@ -45,28 +45,49 @@ Um jogador eliminado ao ficar sem fichas. Vence o ultimo de pe.
 
 Multiplayer: **hotseat local** (todos no mesmo navegador, passando a vez).
 
-## Rodando
+## Jogar
+
+**Online:** https://notsogreatdavi.github.io/cilada-game
+
+**Local:**
 
 ```bash
 npm install
 npm run dev
 ```
 
+Na tela inicial, aperte qualquer tecla e escolha quantos jogadores e quantos
+adversarios automaticos. Com mais de um humano o jogo pede o dispositivo a
+cada turno — sem isso nao existe blefe.
+
+Na mesa da para clicar direto: no monte para comprar, numa carta da mao para
+agir com ela, e na mao de um oponente para escolhe-lo como alvo. Atacar por
+uma espada da mao e sempre honesto; para blefar, use o botao `atacar`, que
+abre o painel com as treze espadas.
+
 | Script | O que faz |
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento em `localhost:5173` |
 | `npm run build` | Typecheck + build de producao em `dist/` |
+| `npm run build:pages` | Build com a base do GitHub Pages |
 | `npm run preview` | Serve o build de producao |
-| `npm test` | Roda os testes das regras |
+| `npm test` | Roda os testes |
 | `npm run typecheck` | So o typecheck |
+
+`/cards.html` mostra as 52 cartas e os selos usados nos avisos — e onde se
+confere a arte sem abrir o jogo.
 
 ## Estrutura
 
 ```
 src/
-  game/     regras puras do jogo, sem three.js
-  render/   cena e objetos three.js
+  game/     regras puras, sem three.js e sem DOM
+  bots/     adversarios automaticos e medicao de balanceamento
+  render/   cena, cartas e texturas
+  app/      interface, ritmo e som
   main.ts   bootstrap
 ```
 
-A fronteira entre `game/` e `render/` e obrigatoria: as regras precisam ser testaveis sem navegador.
+A fronteira entre `game/` e o resto e obrigatoria: as regras precisam ser
+testaveis sem navegador. Os bots recebem `PlayerView`, nunca `GameState` —
+com a mao alheia fora do argumento, trapacear fica impossivel por construcao.
