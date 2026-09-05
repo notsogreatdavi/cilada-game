@@ -69,13 +69,27 @@ const CLUB_LARGE: Bitmap = [
 
 // --- naipes pequenos (5x5), para os cantos e os pips ------------------------
 
-// Todos em 5x6. A haste nas duas ultimas linhas e o que separa espadas de
-// ouros e paus de copas quando o pip aparece pequeno na mesa.
+// Todos em 5x7.
+//
+// A linha extra existe para as silhuetas divergirem no TOPO, nao so na
+// haste: espadas e paus antes diferiam em uma unica linha, e confundir os
+// dois e confundir atacar com roubar.
 const SPADE_SMALL: Bitmap = [
   "..X..",
   ".XXX.",
   "XXXXX",
   "XXXXX",
+  ".XXX.",
+  "..X..",
+  ".XXX.",
+];
+
+const CLUB_SMALL: Bitmap = [
+  "..X..",
+  "..X..",
+  "XX.XX",
+  "XXXXX",
+  "..X..",
   "..X..",
   ".XXX.",
 ];
@@ -86,6 +100,7 @@ const HEART_SMALL: Bitmap = [
   "XXXXX",
   "XXXXX",
   ".XXX.",
+  ".XXX.",
   "..X..",
 ];
 
@@ -94,17 +109,9 @@ const DIAMOND_SMALL: Bitmap = [
   ".XXX.",
   "XXXXX",
   "XXXXX",
-  ".XXX.",
-  "..X..",
-];
-
-const CLUB_SMALL: Bitmap = [
-  "..X..",
-  ".XXX.",
-  "XX.XX",
   "XXXXX",
-  "..X..",
   ".XXX.",
+  "..X..",
 ];
 
 export const SUIT_LARGE: Record<Suit, Bitmap> = {

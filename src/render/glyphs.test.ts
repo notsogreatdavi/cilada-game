@@ -34,17 +34,36 @@ describe("cobertura dos glifos", () => {
 });
 
 describe("dimensoes", () => {
-  it("mantem os naipes pequenos em 5x6", () => {
+  it("mantem os naipes pequenos em 5x7", () => {
     for (const suit of SUITS) {
-      expect(bitmapSize(SUIT_SMALL[suit]), suit).toEqual({ width: 5, height: 6 });
+      expect(bitmapSize(SUIT_SMALL[suit]), suit).toEqual({ width: 5, height: 7 });
     }
   });
 
   it("da haste a espadas e paus, para nao confundir com ouros e copas", () => {
     for (const suit of ["spades", "clubs"] as const) {
       expect(SUIT_SMALL[suit].at(-1), suit).toBe(".XXX.");
-      expect(SUIT_SMALL[suit].at(-2), suit).toBe("..X..");
     }
+    for (const suit of ["hearts", "diamonds"] as const) {
+      expect(SUIT_SMALL[suit].at(-1), suit).not.toBe(".XXX.");
+    }
+  });
+
+  /**
+   * A regressao que motivou o redesenho: os dois bitmaps diferiam numa
+   * unica linha, e confundir espadas com paus e confundir atacar com roubar.
+   */
+  it("separa espadas de paus em varias linhas, nao so numa", () => {
+    const spades = SUIT_SMALL.spades;
+    const clubs = SUIT_SMALL.clubs;
+
+    const diferentes = spades.filter((row, i) => row !== clubs[i]).length;
+    expect(diferentes).toBeGreaterThanOrEqual(3);
+  });
+
+  it("separa o topo de espadas do topo de paus", () => {
+    // O terco superior e o que se ve primeiro num pip pequeno.
+    expect(SUIT_SMALL.spades.slice(0, 3)).not.toEqual(SUIT_SMALL.clubs.slice(0, 3));
   });
 
   it("mantem os naipes grandes em 11x11", () => {
