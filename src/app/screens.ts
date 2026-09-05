@@ -3,6 +3,7 @@ import { RANKS, type Card } from "../game/cards";
 import { MAX_PLAYERS, MIN_PLAYERS } from "../game/state";
 import { button, element } from "./dom";
 import { decorationCards, titleSign } from "./logo";
+import { markElement } from "./mark";
 import { pixelTextElement } from "./pixelText";
 import { PALETTE } from "../render/palette";
 
@@ -53,6 +54,7 @@ export class Overlay {
     stage.append(...decorationCards());
 
     const screen = element("div", "screen menu attract");
+    screen.append(markElement(2));
     screen.append(titleSign(6));
     screen.append(body("um jogo de blefe com baralho comum"));
 
@@ -169,6 +171,7 @@ export class Overlay {
   gameOver(winnerName: string, onRestart: () => void): void {
     const screen = element("div", "screen");
     screen.append(
+      markElement(1),
       title(`${winnerName} venceu`),
       body("ultimo de pe leva a mesa"),
       pixelButton("nova partida", onRestart, "primary"),

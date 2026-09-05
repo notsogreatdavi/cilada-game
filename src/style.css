@@ -59,7 +59,9 @@ body {
 
 .pixel-text,
 .chip-sprite,
-.card-badge {
+.card-badge,
+.pile-sprite,
+.mark {
   image-rendering: pixelated;
   display: block;
 }
@@ -154,6 +156,8 @@ body {
   gap: .35rem;
 }
 #you .chips { display: flex; gap: .25rem; }
+.piles { display: flex; gap: .7rem; }
+.pile { display: flex; align-items: center; gap: .25rem; }
 
 #actions { flex: 1; text-align: center; }
 
@@ -409,7 +413,7 @@ select { width: 9rem; }
 
 /* --- tela de atracao ------------------------------------------------------ */
 
-.attract { padding: 3rem 4rem 2.6rem; gap: 1.2rem; }
+.attract { padding: 2.4rem 4rem 2.6rem; gap: .9rem; }
 
 .press-start {
   margin-top: .6rem;
