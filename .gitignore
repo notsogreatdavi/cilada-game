@@ -13,3 +13,8 @@ dist/
 
 # Documento de trabalho local, fora do repo
 PLANEJAMENTO.md
+
+# Config local de agentes, fora do repo
+CLAUDE.md
+docs/agents/
+.scratch/
