@@ -285,11 +285,18 @@ button.defence {
   /* Escurece o suficiente para o painel ler, sem esconder a mesa atras. */
   background: rgba(18, 18, 26, .72);
   z-index: 10;
+  /* Conteudo mais alto que a tela precisa rolar, nao perder o topo:
+     align-items center so centraria a parte visivel. */
+  overflow-y: auto;
+  padding: 1rem;
 }
 #overlay.open { display: flex; }
 
+/* O filho se centra pelo margin, que rola junto com o overflow. */
+#overlay > * { margin: auto; }
+
 .screen {
-  min-width: 24rem;
+  min-width: min(24rem, calc(100vw - 2rem));
   padding: 2rem;
   text-align: center;
   display: flex;
