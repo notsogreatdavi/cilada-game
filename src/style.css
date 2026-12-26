@@ -352,6 +352,13 @@ select { width: 9rem; }
 /* Apagada = voce nao tem essa carta. Continua clicavel, e o blefe. */
 .spade.missing { background: #b8b0a0; }
 
+/* --- tela de regras -------------------------------------------------------- */
+
+/* Selo e texto na mesma linha, alinhados pelo meio como no prompt. */
+.rule-row { display: flex; align-items: center; gap: .5rem; }
+
+.rule-nav { display: flex; gap: .6rem; margin-top: 1rem; }
+
 /* --- aviso central -------------------------------------------------------- */
 
 #banner {

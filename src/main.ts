@@ -148,7 +148,12 @@ function showOptions(): void {
   // O primeiro gesto do jogador ja destrava o audio: a politica de autoplay
   // exige um, e aqui ele acontece antes de a partida comecar.
   audio.unlock();
-  overlay.options(startGame, showMenu);
+  overlay.options(startGame, showMenu, showHowTo);
+}
+
+/** As regras voltam sempre ao menu: ninguem fica preso nelas. */
+function showHowTo(): void {
+  overlay.howToPlay(showOptions);
 }
 
 /**

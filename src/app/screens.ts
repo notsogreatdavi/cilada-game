@@ -2,9 +2,11 @@ import { BOT_LEVELS, type BotLevel } from "../bots";
 import { RANKS, type Card } from "../game/cards";
 import { MAX_PLAYERS, MIN_PLAYERS } from "../game/state";
 import { button, element } from "./dom";
+import { cardBadgeElement } from "./cardBadge";
 import { decorationCards, titleSign } from "./logo";
 import { markElement } from "./mark";
 import { pixelTextElement } from "./pixelText";
+import { RULES, type RulePage } from "./rules";
 import { TYPE } from "./hud";
 import { PALETTE } from "../render/palette";
 
@@ -78,7 +80,11 @@ export class Overlay {
     this.show(stage);
   }
 
-  options(onStart: (choice: SetupChoice) => void, onBack: () => void): void {
+  options(
+    onStart: (choice: SetupChoice) => void,
+    onBack: () => void,
+    onRules: () => void,
+  ): void {
     // As cartas ficam FORA do painel: o clip-path do canto em degrau corta
     // tudo que e filho, e elas precisam transbordar para os lados.
     const stage = element("div", "menu-stage");
@@ -109,10 +115,63 @@ export class Overlay {
       }, "primary"),
     );
 
+    screen.append(pixelButton("como jogar", onRules));
     screen.append(pixelButton("voltar", onBack));
 
     stage.append(screen);
     this.show(stage);
+  }
+
+  /**
+   * As regras em quatro paginas curtas, no ritmo arcade.
+   *
+   * O texto pixelizado e imagem: nao quebra sozinho, e uma unica pagina
+   * longa estouraria qualquer tela. Cada pagina cabe inteira ate em
+   * 360px, e o overlay rola se ainda faltar espaco.
+   */
+  howToPlay(onBack: () => void): void {
+    const screen = element("div", "screen rules");
+    let page = 0;
+
+    const render = (): void => {
+      const current = RULES[page] as RulePage;
+
+      screen.replaceChildren(
+        title(current.title),
+        ...current.lines.map((line) => {
+          if (!line.card) return body(line.text);
+
+          const row = element("div", "rule-row");
+          row.append(cardBadgeElement(line.card, 3), body(line.text));
+          return row;
+        }),
+        navigation(),
+      );
+    };
+
+    const navigation = (): HTMLElement => {
+      const nav = element("div", "rule-nav");
+      const last = page === RULES.length - 1;
+
+      nav.append(
+        pixelButton("voltar", page === 0 ? onBack : () => {
+          page--;
+          render();
+        }),
+        pixelButton(last ? "entendi" : "continuar", () => {
+          if (last) onBack();
+          else {
+            page++;
+            render();
+          }
+        }, "primary"),
+      );
+
+      return nav;
+    };
+
+    render();
+    this.show(screen);
   }
 
   /** Sem esta tela nao existe hotseat: todos veriam a mao de todos. */
