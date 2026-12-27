@@ -73,9 +73,15 @@ abre o painel com as treze espadas.
 | `npm run preview` | Serve o build de producao |
 | `npm test` | Roda os testes |
 | `npm run typecheck` | So o typecheck |
+| `npm run assets` | Regenera as imagens de compartilhamento |
 
 `/cards.html` mostra as 52 cartas e os selos usados nos avisos, e onde se
 confere a arte sem abrir o jogo.
+
+As imagens de compartilhamento (cartao social, icone de toque e favicon)
+saem da mesma arte: `npm run assets` compoe tudo em `/social.html` e grava
+os PNGs em `public/`. Nenhuma versao paralela da marca para manter em
+sincronia: regenerar apos mexer em paleta, glifos ou marca.
 
 ## Estrutura
 

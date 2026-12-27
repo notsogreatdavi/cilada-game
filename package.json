@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
+    "assets": "node scripts/social.mjs",
     "build:pages": "tsc --noEmit && vite build --mode pages",
     "preview:pages": "vite preview --base /cilada-game/"
   },
