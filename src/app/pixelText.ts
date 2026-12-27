@@ -57,18 +57,132 @@ function render(text: string, options: PixelTextOptions): HTMLCanvasElement {
 
   const gaugeContext = measurer();
   gaugeContext.font = font;
-  const width = Math.max(1, Math.ceil(gaugeContext.measureText(text).width));
+  // +1: uma letra deslocada por ate 0.75px (ver choosePhase) passa da medida.
+  const width = Math.max(1, Math.ceil(gaugeContext.measureText(text).width) + 1);
   const height = Math.ceil(size * 1.35);
 
   const { canvas, context } = createPixelCanvas(width, height);
   context.font = font;
   context.textBaseline = "middle";
   context.fillStyle = "#ffffff";
-  context.fillText(text, 0, Math.floor(height / 2));
+
+  // Letra a letra, cada uma na origem inteira da sua posicao. Desenhar a
+  // string de uma vez deixa a fonte espalhar as letras em posicoes
+  // fracionarias (avanco de 5.4px em 9px), e a mesma letra sai nitida numa
+  // posicao e quebrada em outra.
+  const middle = Math.floor(height / 2);
+  let drawn = "";
+  for (const char of text) {
+    const origin = Math.round(gaugeContext.measureText(drawn).width);
+    const shift = char.trim() === "" ? 0 : phaseFor(font, size, char);
+
+    context.fillText(char, origin + shift, middle);
+    drawn += char;
+  }
 
   threshold(context, width, height, color);
 
   return canvas;
+}
+
+/** Deslocamentos de subpixel que uma letra pode receber, em pixels de origem. */
+export const PHASES = [0, 0.25, 0.5, 0.75] as const;
+
+/** Alpha entre estes limites e "no muro": o limiar decide no cara ou coroa. */
+const AMBIGUOUS_MIN = 40;
+const AMBIGUOUS_MAX = 215;
+
+export interface GlyphScore {
+  /** Pixels que sobrevivem ao limiar. */
+  ink: number;
+  /** Pixels no muro: uma haste que caiu entre dois pixels. */
+  ambiguous: number;
+}
+
+/**
+ * Escolhe o deslocamento mais nitido de uma letra, entre os de PHASES (a
+ * lista de medidas vem na mesma ordem).
+ *
+ * A fonte e vetorial e o limiar de alpha decide, pixel a pixel, o que fica.
+ * Quando uma haste cai entre dois pixels ela some ou engorda conforme a
+ * posicao, e foi assim que o fim de "comum" saiu truncado no slogan.
+ *
+ * Fica em x inteiro (fase 0) salvo se outra fase reduzir a ambiguidade em
+ * pelo menos um quarto, em 3 pixels ou mais, sem perder tinta. Sem essa
+ * exigencia a escolha oscila por ruido e engrossa letras que ja estavam
+ * boas. Em empate vence a fase mais proxima do pixel inteiro.
+ */
+export function choosePhase(scores: readonly GlyphScore[]): number {
+  const base = scores[0];
+  if (!base) return 0;
+
+  let best = 0;
+  let bestAmbiguous = base.ambiguous;
+
+  scores.forEach((score, index) => {
+    if (index === 0) return;
+
+    const keepsInk = score.ink >= base.ink * 0.95;
+    const clearlyBetter =
+      score.ambiguous <= base.ambiguous * 0.75 &&
+      base.ambiguous - score.ambiguous >= 3;
+
+    if (keepsInk && clearlyBetter && score.ambiguous < bestAmbiguous) {
+      best = index;
+      bestAmbiguous = score.ambiguous;
+    }
+  });
+
+  return PHASES[best] ?? 0;
+}
+
+/**
+ * A escolha depende da fonte que a maquina resolveu, nao do codigo: por isso
+ * se mede o desenho de verdade em vez de fixar uma tabela. Uma vez por letra,
+ * tamanho e peso.
+ */
+const phaseCache = new Map<string, number>();
+
+function phaseFor(font: string, size: number, char: string): number {
+  const key = `${font}|${char}`;
+  const cached = phaseCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const phase = choosePhase(
+    PHASES.map((offset) => scoreGlyph(font, size, char, offset)),
+  );
+  phaseCache.set(key, phase);
+  return phase;
+}
+
+function scoreGlyph(
+  font: string,
+  size: number,
+  char: string,
+  offset: number,
+): GlyphScore {
+  const gaugeContext = measurer();
+  gaugeContext.font = font;
+  const width = Math.ceil(gaugeContext.measureText(char).width) + 4;
+  const height = Math.ceil(size * 1.35);
+
+  const { context } = createPixelCanvas(width, height);
+  context.font = font;
+  context.textBaseline = "middle";
+  context.fillStyle = "#ffffff";
+  context.fillText(char, 2 + offset, Math.floor(height / 2));
+
+  const data = context.getImageData(0, 0, width, height).data;
+  let ink = 0;
+  let ambiguous = 0;
+
+  for (let i = 3; i < data.length; i += 4) {
+    const alpha = data[i] ?? 0;
+    if (alpha >= ALPHA_THRESHOLD) ink++;
+    if (alpha >= AMBIGUOUS_MIN && alpha < AMBIGUOUS_MAX) ambiguous++;
+  }
+
+  return { ink, ambiguous };
 }
 
 /** Corta o antialiasing: cada pixel fica cheio ou vazio, nunca no meio. */
@@ -136,6 +250,7 @@ export function pixelTextElement(
 
 export function clearPixelTextCache(): void {
   cache.clear();
+  phaseCache.clear();
 }
 
 export function pixelTextCacheSize(): number {
