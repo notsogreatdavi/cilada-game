@@ -48,9 +48,13 @@ export class Overlay {
   /**
    * Tela de atracao: so o letreiro e o convite.
    *
-   * Qualquer tecla ou clique passa adiante, e a convencao que a propria
-   * frase promete. O mesmo gesto destrava o audio, que a politica de
-   * autoplay exige.
+   * Uma tecla ou clique passa adiante, e a convencao que a propria frase
+   * promete. O mesmo gesto destrava o audio, que a politica de autoplay
+   * exige.
+   *
+   * Avanca no click, NAO no pointerdown: o clique do proprio toque iria
+   * cair no menu que abre em cima, e um toque so no PRESS START podia
+   * apertar o JOGAR sozinho. Um gesto, um evento.
    */
   attract(onStart: () => void): void {
     const stage = element("div", "menu-stage");
@@ -70,11 +74,17 @@ export class Overlay {
     // Escuta uma vez so: o listener se remove ao disparar.
     const trigger = () => {
       window.removeEventListener("keydown", trigger);
-      window.removeEventListener("pointerdown", trigger);
+      window.removeEventListener("click", trigger);
       onStart();
     };
-    window.addEventListener("keydown", trigger);
-    window.addEventListener("pointerdown", trigger);
+
+    // O listener so entra DEPOIS do clique corrente propagar por inteiro:
+    // registrado no ato, o clique que abriu a atracao (voltar do menu, nova
+    // partida do fim de jogo) a fecharia no mesmo evento.
+    setTimeout(() => {
+      window.addEventListener("keydown", trigger);
+      window.addEventListener("click", trigger);
+    }, 0);
 
     stage.append(screen);
     this.show(stage);
