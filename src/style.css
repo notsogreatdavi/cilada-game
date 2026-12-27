@@ -184,6 +184,12 @@ body {
   display: flex;
   gap: .9rem;
   margin-top: .3rem;
+  /*
+   * A classe .menu tambem e o painel do menu principal, com padding e fundo
+   * opaco proprios. Aqui eles vazavam e inflavam o painel do jogador.
+   */
+  padding: 0;
+  background: none;
 }
 
 #you .menu button {
@@ -530,7 +536,17 @@ select { width: 9rem; }
   .opponent { min-width: 5.5rem; }
 
   #bottom { flex-direction: column; align-items: stretch; }
-  #you { min-width: 0; flex-direction: row; align-items: center; gap: .6rem; }
+  /*
+   * Nome, fichas e pilhas ja ocupam a linha toda no celular; sem quebrar, nova
+   * partida e som saiam pela borda e ficavam fora do alcance do dedo.
+   */
+  #you {
+    min-width: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .3rem .6rem;
+  }
   #you .menu { margin-top: 0; margin-left: auto; }
 
   /*
@@ -538,6 +554,7 @@ select { width: 9rem; }
    * compensacao os paineis de baixo ficam mais justos: eles cobrem a mao, e
    * na defesa e justamente nela que se clica.
    */
+  #you { padding: .45rem .7rem; }
   #prompt { padding: .4rem .7rem; min-height: 0; margin-bottom: .35rem; }
 
   .menu { padding: 1.6rem 1.4rem 1.4rem; }
