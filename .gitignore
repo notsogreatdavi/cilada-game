@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-itch/
+cilada-game-itch.zip
 .vite/
 
 .claude/

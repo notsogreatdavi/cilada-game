@@ -70,6 +70,7 @@ abre o painel com as treze espadas.
 | `npm run dev` | Servidor de desenvolvimento em `localhost:5173` |
 | `npm run build` | Typecheck + build de producao em `dist/` |
 | `npm run build:pages` | Build com a base do GitHub Pages |
+| `npm run build:itch` | Gera `cilada-game-itch.zip` para subir no itch.io |
 | `npm run preview` | Serve o build de producao |
 | `npm test` | Roda os testes |
 | `npm run typecheck` | So o typecheck |
