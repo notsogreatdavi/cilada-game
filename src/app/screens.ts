@@ -5,15 +5,16 @@ import { button, element } from "./dom";
 import { cardBadgeElement } from "./cardBadge";
 import { decorationCards, titleSign } from "./logo";
 import { markElement } from "./mark";
-import { pixelTextElement } from "./pixelText";
+import { pixelParagraphElement, pixelTextElement } from "./pixelText";
 import { RULES, type RulePage } from "./rules";
 import { TYPE } from "./hud";
 import { PALETTE } from "../render/palette";
 
 const title = (text: string) =>
   pixelTextElement(text, { size: TYPE.loud, color: PALETTE.gold, bold: true, scale: 2 });
+/** Texto corrido: quebra linha por palavra, para nao passar da tela do celular. */
 const body = (text: string) =>
-  pixelTextElement(text, { size: TYPE.body, color: "#9a9aa8" });
+  pixelParagraphElement(text, { size: TYPE.body, color: "#9a9aa8" });
 const label = (text: string) =>
   pixelTextElement(text, { size: TYPE.body, color: PALETTE.cardFace });
 

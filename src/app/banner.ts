@@ -1,9 +1,6 @@
-import { cardBadgeElement } from "./cardBadge";
 import { element } from "./dom";
-import { pixelTextElement } from "./pixelText";
-import { TYPE } from "./hud";
+import { promptElements } from "./hud";
 import { promptToText, type PromptPart } from "./prompt";
-import { PALETTE } from "../render/palette";
 
 /**
  * Aviso central para os momentos que decidem a partida.
@@ -33,17 +30,8 @@ export class Banner {
     this.node.replaceChildren();
     this.node.setAttribute("aria-label", promptToText(parts));
 
-    for (const part of parts) {
-      this.node.append(
-        part.kind === "card"
-          ? cardBadgeElement(part.card, 3)
-          : pixelTextElement(part.text, {
-              size: TYPE.loud,
-              color: part.kind === "highlight" ? PALETTE.gold : PALETTE.cardFace,
-              bold: part.kind === "highlight",
-            }),
-      );
-    }
+    // Mesma montagem do aviso da vez: palavras soltas, para a linha quebrar.
+    this.node.append(...promptElements(parts));
 
     this.node.className = `banner visible ${tone}`;
 

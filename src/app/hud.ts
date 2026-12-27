@@ -4,7 +4,7 @@ import type { PlayerId } from "../game/state";
 import type { PlayerView, RedactedEvent } from "../game/view";
 import { button, element } from "./dom";
 import { cardBadgeElement } from "./cardBadge";
-import { pixelTextElement } from "./pixelText";
+import { pixelTextElement, wordElements } from "./pixelText";
 import { card, promptToText, text, type PromptPart } from "./prompt";
 import { chipElement, pileElement } from "./sprites";
 
@@ -87,9 +87,7 @@ export class Hud {
     this.prompt.replaceChildren();
     this.prompt.setAttribute("aria-label", promptToText(parts));
 
-    for (const part of parts) {
-      this.prompt.append(promptElement(part));
-    }
+    this.prompt.append(...promptElements(parts));
   }
 
   private renderOpponents(model: HudModel): void {
@@ -239,17 +237,30 @@ function logColor(event: RedactedEvent): string {
   }
 }
 
-function promptElement(part: PromptPart): HTMLElement {
-  switch (part.kind) {
-    case "card":
-      return cardBadgeElement(part.card, 3);
-    case "highlight":
-      return pixelTextElement(part.text, {
-        size: TYPE.loud, color: PALETTE.gold, bold: true,
-      });
-    case "text":
-      return pixelTextElement(part.text, { size: TYPE.loud, color: PALETTE.cardFace });
+/**
+ * Os pedacos do aviso viram uma lista plana de elementos: selos de carta e
+ * palavras soltas. Assim o flex-wrap do #prompt quebra a linha em qualquer
+ * fronteira, e uma frase longa cabe numa tela estreita em duas linhas.
+ */
+export function promptElements(parts: readonly PromptPart[]): HTMLElement[] {
+  const nodes: HTMLElement[] = [];
+
+  for (const part of parts) {
+    if (part.kind === "card") {
+      nodes.push(cardBadgeElement(part.card, 3));
+      continue;
+    }
+
+    // Um espaco no comeco do pedaco separa-o do anterior.
+    const previous = nodes.at(-1);
+    if (previous && /^\s/.test(part.text)) previous.classList.add("word-gap");
+
+    nodes.push(...wordElements(part.text, part.kind === "highlight"
+      ? { size: TYPE.loud, color: PALETTE.gold, bold: true }
+      : { size: TYPE.loud, color: PALETTE.cardFace }));
   }
+
+  return nodes;
 }
 
 /** Descreve um evento em pedacos: cartas viram selo, o resto vira texto. */

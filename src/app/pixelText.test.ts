@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cacheKey, choosePhase, PHASES, parseColor } from "./pixelText";
+import { cacheKey, choosePhase, PHASES, parseColor, splitWords } from "./pixelText";
 
 /**
  * O desenho em si depende de CanvasRenderingContext2D, que nao existe no
@@ -104,6 +104,60 @@ describe("choosePhase", () => {
 
   it("sem medidas, nao desloca", () => {
     expect(choosePhase([])).toBe(0);
+  });
+});
+
+/**
+ * Um canvas por frase nao quebra linha: o slogan e o aviso da vez passavam da
+ * tela do celular. Dividido em palavras, cada uma vira seu proprio canvas e o
+ * flex-wrap quebra entre elas.
+ */
+describe("splitWords", () => {
+  it("separa por espaco e marca onde havia espaco depois", () => {
+    expect(splitWords("escolha uma acao")).toEqual([
+      { word: "escolha", spaceAfter: true },
+      { word: "uma", spaceAfter: true },
+      { word: "acao", spaceAfter: false },
+    ]);
+  });
+
+  it("lembra o espaco final, que separa este pedaco do proximo", () => {
+    expect(splitWords("escolha ")).toEqual([
+      { word: "escolha", spaceAfter: true },
+    ]);
+  });
+
+  it("nao cria palavra para o espaco inicial", () => {
+    expect(splitWords(" ataca")).toEqual([
+      { word: "ataca", spaceAfter: false },
+    ]);
+  });
+
+  it("deixa a pontuacao colada na palavra", () => {
+    expect(splitWords(": atacar")).toEqual([
+      { word: ":", spaceAfter: true },
+      { word: "atacar", spaceAfter: false },
+    ]);
+    expect(splitWords("quem?")).toEqual([{ word: "quem?", spaceAfter: false }]);
+  });
+
+  it("junta espacos repetidos num so", () => {
+    expect(splitWords("a   b")).toEqual([
+      { word: "a", spaceAfter: true },
+      { word: "b", spaceAfter: false },
+    ]);
+  });
+
+  it("texto vazio ou so de espacos nao tem palavras", () => {
+    expect(splitWords("")).toEqual([]);
+    expect(splitWords("   ")).toEqual([]);
+  });
+
+  it("nao perde nenhuma letra", () => {
+    const text = "as apagadas voce nao tem: declarar uma e blefar";
+    const rebuilt = splitWords(text).map((w) => w.word).join(" ");
+
+    expect(rebuilt).toBe(text);
   });
 });
 

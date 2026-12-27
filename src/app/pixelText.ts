@@ -248,6 +248,60 @@ export function pixelTextElement(
   return image;
 }
 
+export interface Word {
+  word: string;
+  /** Havia espaco depois: separa esta palavra da seguinte. */
+  spaceAfter: boolean;
+}
+
+/**
+ * Divide em palavras, lembrando onde havia espaco. A pontuacao fica colada na
+ * palavra e o espaco inicial nao vira palavra: quem junta pedacos (o aviso da
+ * vez) trata a fronteira entre eles.
+ */
+export function splitWords(text: string): Word[] {
+  return (text.match(/\S+\s*/g) ?? []).map((chunk) => {
+    const word = chunk.trimEnd();
+    return { word, spaceAfter: chunk.length > word.length };
+  });
+}
+
+/**
+ * Uma palavra por canvas. Um canvas por frase nao quebra linha: o slogan e o
+ * aviso da vez passavam da tela do celular. Com as palavras soltas, o
+ * flex-wrap do conteiner quebra entre elas.
+ *
+ * A palavra que tinha espaco depois recebe `.word-gap`, que repoe o espaco
+ * que o canvas inteiro levava dentro de si.
+ */
+export function wordElements(
+  text: string,
+  options: PixelTextOptions & { scale?: number } = {},
+): HTMLElement[] {
+  return splitWords(text).map(({ word, spaceAfter }) => {
+    const node = pixelTextElement(word, options);
+    // O conteiner leva o texto inteiro no aria-label: a palavra solta e ruido.
+    node.removeAttribute("role");
+    node.removeAttribute("aria-label");
+    node.setAttribute("aria-hidden", "true");
+    if (spaceAfter) node.classList.add("word-gap");
+    return node;
+  });
+}
+
+/** Texto corrido que quebra linha por palavra, centralizado. */
+export function pixelParagraphElement(
+  text: string,
+  options: PixelTextOptions & { scale?: number } = {},
+): HTMLElement {
+  const paragraph = document.createElement("div");
+  paragraph.className = "pixel-paragraph";
+  paragraph.setAttribute("role", "img");
+  paragraph.setAttribute("aria-label", text);
+  paragraph.append(...wordElements(text, options));
+  return paragraph;
+}
+
 export function clearPixelTextCache(): void {
   cache.clear();
   phaseCache.clear();

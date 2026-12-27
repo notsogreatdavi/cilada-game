@@ -66,6 +66,23 @@ body {
   display: block;
 }
 
+/*
+ * Texto corrido: uma palavra por canvas, quebrando linha entre elas. O espaco
+ * que o canvas de uma frase inteira levava dentro de si volta como margem na
+ * palavra que tinha espaco depois.
+ */
+.pixel-paragraph {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: .3rem;
+  row-gap: .2rem;
+  max-width: 100%;
+}
+
+.word-gap { margin-right: .45rem; }
+
 /* Selo e texto convivem na mesma linha, alinhados pelo meio. */
 #prompt,
 #banner,
@@ -201,6 +218,9 @@ body {
   min-height: 2.2rem;
   margin-bottom: .6rem;
   flex-wrap: wrap;
+  /* Sem isto o inline-flex cresce com o texto e nunca chega a quebrar. */
+  max-width: 100%;
+  row-gap: .35rem;
 }
 
 /* --- botao: placa que afunda ao ser pressionada --------------------------- */
@@ -370,7 +390,16 @@ select { width: 9rem; }
   background-color: var(--panel);
   background-image: var(--felt-texture);
   background-blend-mode: overlay;
-  white-space: nowrap;
+  /*
+   * Com left: 50% a largura natural de um elemento fixo e metade da tela;
+   * max-content devolve o tamanho do texto, e o max-width o prende na tela:
+   * passando dele, as palavras quebram em duas linhas.
+   */
+  width: max-content;
+  max-width: calc(100vw - 1.6rem);
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: .4rem;
   opacity: 0;
   pointer-events: none;
   transition: opacity .16s steps(3), transform .16s steps(3);
@@ -503,6 +532,13 @@ select { width: 9rem; }
   #bottom { flex-direction: column; align-items: stretch; }
   #you { min-width: 0; flex-direction: row; align-items: center; gap: .6rem; }
   #you .menu { margin-top: 0; margin-left: auto; }
+
+  /*
+   * O aviso da vez agora quebra em varias linhas em vez de sair da tela. Em
+   * compensacao os paineis de baixo ficam mais justos: eles cobrem a mao, e
+   * na defesa e justamente nela que se clica.
+   */
+  #prompt { padding: .4rem .7rem; min-height: 0; margin-bottom: .35rem; }
 
   .menu { padding: 1.6rem 1.4rem 1.4rem; }
   .attract { padding: 2rem 1.6rem; }
